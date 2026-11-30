@@ -10,7 +10,7 @@ OUT = Path('docs/totals.json')
 RESERVE = 25
 TEAM_RESERVE = 50
 NOTE = ('FREE PLAN: game-total odds fetched at most once per league per UTC day. '
-        'Team-total odds are fetched at most once per game per UTC day (about 1 credit per game) and pause at a 50-credit floor; unposted lines are unavailable, not inferred. '
+        'Team-total odds are fetched at most once per game per UTC day once lines exist (about 1 credit per game); games with no posted lines are re-checked on each refresh at no credit cost. Requests pause at a 50-credit floor; unposted lines are unavailable, not inferred. '
         'NBA/NFL player-prop automatic refreshes are paused; manual runs still spend credits. '
         'Experimental recent-score model, not backtested; no pace, injury, weather or schedule-strength adjustments. '
         'NBA and NCAAB: all games in the next 24 hours. NFL and NCAAF: all games in the next 7 days. Decimal odds. '
@@ -28,6 +28,9 @@ def write(path, value):
     temp.write_text(json.dumps(value, allow_nan=False))
     temp.replace(path)
 
+def has_team_lines(data):
+    return any(m.get('key') == 'team_totals' for b in data.get('bookmakers', []) for m in b.get('markets', []))
+
 def cached_team_totals(state, sport, path, params, fetch, today):
     event_id = path.split('/')[2]
     cache = state.setdefault('team_totals', {})
@@ -44,7 +47,10 @@ def cached_team_totals(state, sport, path, params, fetch, today):
         data, remaining = fetch(sport, path, params)
         if not isinstance(data, dict):
             raise RuntimeError('Unexpected team-total response')
-        entry['data'] = data
+        if has_team_lines(data):
+            entry['data'] = data
+        else:
+            cache.pop(event_id, None)
         if remaining is not None:
             state.update(remaining=remaining, balance_day=today)
         return copy.deepcopy(data)

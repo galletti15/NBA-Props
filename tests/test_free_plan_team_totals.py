@@ -9,26 +9,42 @@ PARAMS = {'markets': 'team_totals'}
 BODY = {'bookmakers': [{'title': 'Book', 'markets': [{'key': 'team_totals', 'outcomes': [
     {'name': 'Over', 'description': 'Home Team', 'point': 110.5, 'price': 1.9},
     {'name': 'Under', 'description': 'Home Team', 'point': 110.5, 'price': 1.9}]}]}]}
+EMPTY = {'bookmakers': []}
 
 
 class Fetch:
-    def __init__(self, remaining=400.0, error=None):
-        self.calls, self.remaining, self.error = [], remaining, error
+    def __init__(self, remaining=400.0, error=None, body=BODY):
+        self.calls, self.remaining, self.error, self.body = [], remaining, error, body
 
     def __call__(self, sport, path, params):
         self.calls.append(path)
         if self.error:
             raise self.error
-        return BODY, self.remaining
+        return self.body, self.remaining
 
 
 class TeamTotalCache(unittest.TestCase):
-    def test_fetches_once_per_game_per_day(self):
+    def test_fetches_once_per_game_per_day_when_lines_exist(self):
         state, fetch = {}, Fetch()
         for _ in range(3):
             fp.cached_odds(state, 'basketball_nba', PATH, PARAMS, fetch, '2026-11-30')
         self.assertEqual(fetch.calls, [PATH])
         self.assertEqual(state['remaining'], 400.0)
+
+    def test_empty_results_are_not_cached_so_later_runs_recheck(self):
+        state, fetch = {}, Fetch(body=EMPTY)
+        for _ in range(3):
+            self.assertEqual(fp.cached_odds(state, 'basketball_nba', PATH, PARAMS, fetch, '2026-11-30'), EMPTY)
+        self.assertEqual(len(fetch.calls), 3)
+        self.assertNotIn('abc', state['team_totals'])
+
+    def test_lines_that_appear_later_are_cached(self):
+        state = {}
+        fp.cached_odds(state, 'basketball_nba', PATH, PARAMS, Fetch(body=EMPTY), '2026-11-30')
+        late = Fetch()
+        fp.cached_odds(state, 'basketball_nba', PATH, PARAMS, late, '2026-11-30')
+        fp.cached_odds(state, 'basketball_nba', PATH, PARAMS, late, '2026-11-30')
+        self.assertEqual(len(late.calls), 1)
 
     def test_new_day_fetches_again(self):
         state, fetch = {}, Fetch()
@@ -44,7 +60,6 @@ class TeamTotalCache(unittest.TestCase):
 
     def test_game_totals_still_allowed_above_game_reserve(self):
         state = {'balance_day': '2026-11-30', 'remaining': 40.0}
-        fetch = Fetch()
         fetch_list = lambda sport, path, params: ([], 39.0)
         self.assertEqual(fp.cached_odds(state, 'basketball_nba', '/odds', {'markets': 'totals'}, fetch_list, '2026-11-30'), [])
 
