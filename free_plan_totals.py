@@ -1,4 +1,4 @@
-"""Daily, cached game-total odds for the free plan. No team-total requests."""
+"""Daily, cached game-total and team-total odds for the free plan."""
 import copy
 import json
 from datetime import datetime, timezone
@@ -8,13 +8,14 @@ import totals_pipeline as totals
 STATE = Path('data/free-plan-totals.json')
 OUT = Path('docs/totals.json')
 RESERVE = 25
+TEAM_RESERVE = 50
 NOTE = ('FREE PLAN: game-total odds fetched at most once per league per UTC day. '
-        'Sportsbook team-total requests disabled; team-score projections remain available when history matches. '
+        'Team-total odds are fetched at most once per game per UTC day (about 1 credit per game) and pause at a 50-credit floor; unposted lines are unavailable, not inferred. '
         'NBA/NFL player-prop automatic refreshes are paused; manual runs still spend credits. '
         'Experimental recent-score model, not backtested; no pace, injury, weather or schedule-strength adjustments. '
         'NBA/NFL: up to 8 games in the next 7 days. NCAAF: all games in the next 7 days. NCAAB: all games in the next 24 hours. Decimal odds. '
         'Cached odds retain sportsbook timestamps and may be stale. '
-        'A 25-credit reserve pauses further requests after a low balance is reported.')
+        'A 25-credit reserve pauses further game-total requests after a low balance is reported.')
 
 def load(path, default):
     if not path.exists():
@@ -27,11 +28,35 @@ def write(path, value):
     temp.write_text(json.dumps(value, allow_nan=False))
     temp.replace(path)
 
+def cached_team_totals(state, sport, path, params, fetch, today):
+    event_id = path.split('/')[2]
+    cache = state.setdefault('team_totals', {})
+    entry = cache.get(event_id)
+    if entry and entry.get('day') == today:
+        if 'data' in entry:
+            return copy.deepcopy(entry['data'])
+        raise RuntimeError(entry.get('error', 'Team-total request failed earlier today'))
+    if state.get('balance_day') == today and state.get('remaining', TEAM_RESERVE+1) <= TEAM_RESERVE:
+        raise RuntimeError('Team-total odds paused at the 50-credit floor')
+    entry = {'day': today}
+    cache[event_id] = entry
+    try:
+        data, remaining = fetch(sport, path, params)
+        if not isinstance(data, dict):
+            raise RuntimeError('Unexpected team-total response')
+        entry['data'] = data
+        if remaining is not None:
+            state.update(remaining=remaining, balance_day=today)
+        return copy.deepcopy(data)
+    except Exception as exc:
+        entry['error'] = str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__
+        raise RuntimeError(entry['error']) from None
+
 def cached_odds(state, sport, path, params, fetch, today):
     if params.get('markets') == 'team_totals':
-        return {'bookmakers': []}
+        return cached_team_totals(state, sport, path, params, fetch, today)
     if path != '/odds' or params.get('markets') != 'totals':
-        raise RuntimeError('Free-plan mode allows only game-total odds')
+        raise RuntimeError('Free-plan mode allows only game-total and team-total odds')
     entries = state.setdefault('leagues', {})
     entry = entries.setdefault(sport, {})
     if entry.get('attempt_day') == today:
@@ -68,6 +93,7 @@ def main():
     previous = {x['league']: x for x in load(OUT, {'leagues':[]}).get('leagues',[])}
     now = datetime.now(timezone.utc)
     today = now.date().isoformat()
+    state['team_totals'] = {k: v for k, v in state.get('team_totals', {}).items() if v.get('day') == today}
     totals.NOW = now
     totals.CACHE.clear()
     totals.odds = lambda sport,path,**params: cached_odds(state,sport,path,params,fetch,today)
@@ -83,15 +109,13 @@ def main():
     for label, config in totals.SPORTS.items():
         try:
             result = totals.build_league(label, config)
-            for g in result['games']:
-                g['team_odds_status'] = 'Sportsbook team-total requests disabled in free-plan mode'
         except Exception as exc:
             result = copy.deepcopy(previous.get(label, dict(league=label,games=[],available_games=None)))
             result['errors'] = ['Refresh unavailable; prior unstarted games retained: '+str(exc)]
             result['games'] = [g for g in result.get('games',[]) if datetime.fromisoformat(g['start'].replace('Z','+00:00'))>now]
             for g in result['games']:
                 g['home_quotes'],g['away_quotes'] = [],[]
-                g['team_odds_status'] = 'Disabled in free-plan mode; retained projections may be stale'
+                g['team_odds_status'] = 'Refresh unavailable; team lines cleared and projections may be stale'
             result['available_games'] = len(result['games'])
         leagues.append(result)
         write(STATE,state)

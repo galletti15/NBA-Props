@@ -18,7 +18,7 @@ NOW = datetime.now(timezone.utc)
 CACHE = {}
 BUDGET = 16
 RESERVE = 250
-NOTE = 'Experimental score-average baseline, not backtested. No pace, possession, injury, weather or strength-of-schedule adjustments. No calibrated probabilities. NBA/NFL: up to 8 upcoming games in the next 7 days. NCAAF: all games in the next 7 days. NCAAB: all games in the next 24 hours. Actual team-total odds checked for first 2 games per league. Other team lines are unavailable, not inferred. Odds refresh every 6 hours; decimal prices. History: latest 12 basketball or 8 football games, current plus prior season.'
+NOTE = 'Experimental score-average baseline, not backtested. No pace, possession, injury, weather or strength-of-schedule adjustments. No calibrated probabilities. NBA/NFL: up to 8 upcoming games in the next 7 days. NCAAF: all games in the next 7 days. NCAAB: all games in the next 24 hours. Team-total odds are checked for every listed game; lines that books have not posted are unavailable, not inferred. Odds refresh every 6 hours; decimal prices. History: latest 12 basketball or 8 football games, current plus prior season.'
 
 NAME_ALIASES = {
     'americaneagles': 'americanuniversityeagles',
@@ -143,7 +143,7 @@ def build_league(label,config):
     idx = team_index(route)
     for n,e in enumerate(events[:MAX_GAMES.get(label,8)]):
         home,away = e['home_team'],e['away_team']
-        game = dict(home=home,away=away,start=e['commence_time'],projection=None,sample=None,game_quotes=quotes(e,'totals'),home_quotes=[],away_quotes=[],team_odds_status='Not checked: per-run team-total limit',model_status='Team names not matched exactly to ESPN')
+        game = dict(home=home,away=away,start=e['commence_time'],projection=None,sample=None,game_quotes=quotes(e,'totals'),home_quotes=[],away_quotes=[],team_odds_status='Not checked',model_status='Team names not matched exactly to ESPN')
         try:
             if time.monotonic()-START > HISTORY_SECONDS:
                 game['model_status'] = 'Skipped: refresh time budget reached'
@@ -158,14 +158,13 @@ def build_league(label,config):
                         game['projection'] = dict(home=p[0],away=p[1],total=round(p[0]+p[1],1))
         except Exception as exc:
             game['model_status'] = 'History unavailable: '+type(exc).__name__
-        if n<2:
-            try:
-                d = odds(sport,'/events/'+e['id']+'/odds',markets='team_totals')
-                game['home_quotes'] = quotes(d,'team_totals',home)
-                game['away_quotes'] = quotes(d,'team_totals',away)
-                game['team_odds_status'] = 'Checked; unavailable lines are not inferred'
-            except Exception as exc:
-                game['team_odds_status'] = str(exc)
+        try:
+            d = odds(sport,'/events/'+e['id']+'/odds',markets='team_totals')
+            game['home_quotes'] = quotes(d,'team_totals',home)
+            game['away_quotes'] = quotes(d,'team_totals',away)
+            game['team_odds_status'] = 'Checked; unavailable lines are not inferred'
+        except Exception as exc:
+            game['team_odds_status'] = str(exc)
         result['games'].append(game)
     return result
 
