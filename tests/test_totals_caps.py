@@ -24,9 +24,15 @@ class CapTests(unittest.TestCase):
         tp.odds = lambda sport, path, **p: evs if path == "/odds" else {"bookmakers": []}
         return tp.build_league(label, tp.SPORTS[label])
 
-    def test_nba_still_capped_at_eight(self):
+    def test_nba_includes_all_games_in_next_24_hours_only(self):
         result = self.run_league("NBA", events(30, 5))
-        self.assertEqual(len(result["games"]), 8)
+        self.assertEqual(len(result["games"]), 5)
+        self.assertEqual(result["available_games"], 5)
+
+    def test_nfl_includes_all_games_in_seven_days(self):
+        result = self.run_league("NFL", events(40, 4))
+        self.assertEqual(len(result["games"]), 40)
+        self.assertEqual(result["available_games"], 40)
 
     def test_ncaaf_includes_all_games_in_seven_days(self):
         result = self.run_league("NCAAF", events(40, 4))

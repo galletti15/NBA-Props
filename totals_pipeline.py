@@ -10,15 +10,15 @@ SPORTS = {
     'NCAAF': ('americanfootball_ncaaf', 'football/college-football', 3, 8),
     'NCAAB': ('basketball_ncaab', 'basketball/mens-college-basketball', 5, 12),
 }
-MAX_GAMES = {'NBA': 8, 'NFL': 8, 'NCAAF': None, 'NCAAB': None}
-WINDOW_DAYS = {'NBA': 7, 'NFL': 7, 'NCAAF': 7, 'NCAAB': 1}
+MAX_GAMES = {'NBA': None, 'NFL': None, 'NCAAF': None, 'NCAAB': None}
+WINDOW_DAYS = {'NBA': 1, 'NFL': 7, 'NCAAF': 7, 'NCAAB': 1}
 START = time.monotonic()
 HISTORY_SECONDS = 900
 NOW = datetime.now(timezone.utc)
 CACHE = {}
 BUDGET = 16
 RESERVE = 250
-NOTE = 'Experimental score-average baseline, not backtested. No pace, possession, injury, weather or strength-of-schedule adjustments. No calibrated probabilities. NBA/NFL: up to 8 upcoming games in the next 7 days. NCAAF: all games in the next 7 days. NCAAB: all games in the next 24 hours. Team-total odds are checked for every listed game; lines that books have not posted are unavailable, not inferred. Odds refresh every 6 hours; decimal prices. History: latest 12 basketball or 8 football games, current plus prior season.'
+NOTE = 'Experimental score-average baseline, not backtested. No pace, possession, injury, weather or strength-of-schedule adjustments. No calibrated probabilities. NBA and NCAAB: all games in the next 24 hours. NFL and NCAAF: all games in the next 7 days. Team-total odds are checked for every listed game; lines that books have not posted are unavailable, not inferred. Odds refresh every 6 hours; decimal prices. History: latest 12 basketball or 8 football games, current plus prior season.'
 
 NAME_ALIASES = {
     'americaneagles': 'americanuniversityeagles',
@@ -141,7 +141,7 @@ def build_league(label,config):
     if not events:
         return result
     idx = team_index(route)
-    for n,e in enumerate(events[:MAX_GAMES.get(label,8)]):
+    for n,e in enumerate(events[:MAX_GAMES.get(label)]):
         home,away = e['home_team'],e['away_team']
         game = dict(home=home,away=away,start=e['commence_time'],projection=None,sample=None,game_quotes=quotes(e,'totals'),home_quotes=[],away_quotes=[],team_odds_status='Not checked',model_status='Team names not matched exactly to ESPN')
         try:

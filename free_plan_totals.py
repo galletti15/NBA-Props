@@ -13,7 +13,7 @@ NOTE = ('FREE PLAN: game-total odds fetched at most once per league per UTC day.
         'Team-total odds are fetched at most once per game per UTC day (about 1 credit per game) and pause at a 50-credit floor; unposted lines are unavailable, not inferred. '
         'NBA/NFL player-prop automatic refreshes are paused; manual runs still spend credits. '
         'Experimental recent-score model, not backtested; no pace, injury, weather or schedule-strength adjustments. '
-        'NBA/NFL: up to 8 games in the next 7 days. NCAAF: all games in the next 7 days. NCAAB: all games in the next 24 hours. Decimal odds. '
+        'NBA and NCAAB: all games in the next 24 hours. NFL and NCAAF: all games in the next 7 days. Decimal odds. '
         'Cached odds retain sportsbook timestamps and may be stale. '
         'A 25-credit reserve pauses further game-total requests after a low balance is reported.')
 
