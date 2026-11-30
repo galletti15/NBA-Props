@@ -21,6 +21,7 @@ PAIRS = [
     ('North Dakota St Bison', 'North Dakota State Bison'),
     ('Oklahoma St Cowboys', 'Oklahoma State Cowboys'),
     ('Oregon St Beavers', 'Oregon State Beavers'),
+    ('SE Missouri St Redhawks', 'Southeast Missouri State Redhawks'),
     ('South Dakota St Jackrabbits', 'South Dakota State Jackrabbits'),
     ('Tennessee St Tigers', 'Tennessee State Tigers'),
 ]

@@ -30,6 +30,7 @@ NAME_ALIASES = {
     'loyolachiramblers': 'loyolachicagoramblers',
     'neworleansprivateers': 'lsuneworleansprivateers',
     'nichollsstatecolonels': 'nichollscolonels',
+    'semissouristateredhawks': 'southeastmissouristateredhawks',
 }
 
 def key(s):
