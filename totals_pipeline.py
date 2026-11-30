@@ -20,9 +20,23 @@ BUDGET = 16
 RESERVE = 250
 NOTE = 'Experimental score-average baseline, not backtested. No pace, possession, injury, weather or strength-of-schedule adjustments. No calibrated probabilities. NBA/NFL: up to 8 upcoming games in the next 7 days. NCAAF: all games in the next 7 days. NCAAB: all games in the next 24 hours. Actual team-total odds checked for first 2 games per league. Other team lines are unavailable, not inferred. Odds refresh every 6 hours; decimal prices. History: latest 12 basketball or 8 football games, current plus prior season.'
 
+NAME_ALIASES = {
+    'americaneagles': 'americanuniversityeagles',
+    'appalachianstatemountaineers': 'appstatemountaineers',
+    'centralconnecticutstatebluedevils': 'centralconnecticutbluedevils',
+    'gramblingstatetigers': 'gramblingtigers',
+    'grandcanyonantelopes': 'grandcanyonlopes',
+    'iupuijaguars': 'iuindianapolisjaguars',
+    'loyolachiramblers': 'loyolachicagoramblers',
+    'neworleansprivateers': 'lsuneworleansprivateers',
+    'nichollsstatecolonels': 'nichollscolonels',
+}
+
 def key(s):
     s = unicodedata.normalize('NFKD', str(s)).encode('ascii','ignore').decode().lower()
-    return re.sub('[^a-z0-9]', '', s)
+    words = ['state' if w == 'st' and i else w for i, w in enumerate(re.findall('[a-z0-9]+', s))]
+    k = ''.join(words)
+    return NAME_ALIASES.get(k, k)
 
 def get(url, **params):
     r = requests.get(url, params=params, timeout=25)
