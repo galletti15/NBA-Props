@@ -1,4 +1,4 @@
-"""Shadow NCAAB projection: opponent-adjusted ratings attached as projection_v2."""
+"""NCAAB projection from opponent-adjusted ratings (replaces the recent-score model)."""
 import time
 from datetime import timedelta
 import ncaab_ratings as nr
@@ -31,7 +31,15 @@ def add_shadow(result, route, totals, state, now):
         idx = totals.team_index(route)
         for g in result.get('games', []):
             hi, ai = idx.get(totals.key(g['home'])), idx.get(totals.key(g['away']))
-            g['projection_v2'] = nr.project(model, hi, ai) if hi and ai else None
-        result['shadow_status'] = 'Opponent-adjusted shadow projection (projection_v2); not backtested; no pace, injuries or rest'
+            p = nr.project(model, hi, ai) if hi and ai else None
+            g['projection'] = p
+            g['sample'] = None
+            g.pop('projection_v2', None)
+            if p:
+                g['model_status'] = 'Opponent-adjusted ratings (this season only; not validated against betting lines)'
+            elif hi and ai:
+                g['model_status'] = 'Insufficient completed-game history'
+        result['shadow_status'] = 'NCAAB projections now use opponent-adjusted ratings, replacing the recent-score model described above'
     except Exception as exc:
-        result['shadow_status'] = 'Shadow projection unavailable: ' + (str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__)
+        reason = str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__
+        result['shadow_status'] = 'Opponent-adjusted ratings unavailable (' + reason + '); showing the older recent-score projection'

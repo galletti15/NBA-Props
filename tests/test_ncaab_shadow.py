@@ -16,35 +16,46 @@ class Totals:
     @classmethod
     def get(cls, url, **p):
         cls.calls += 1
-        evs = [{'competitions': [comp(h, a, 85, 60)]} for h, a in (('1', '2'), ('1', '3'), ('2', '3'))]
-        evs += [{'competitions': [comp(a, h, 70, 72)]} for h, a in (('1', '2'), ('1', '3'), ('2', '3'))]
-        return {'events': evs}
+        return {'events': []}
 
     @staticmethod
     def team_index(route):
         return {'florida': '1', 'vermont': '2', 'other': '3'}
 
 
+def games():
+    return {'games': [
+        {'home': 'Florida', 'away': 'Vermont', 'projection': {'home': 76, 'away': 71, 'total': 147}, 'sample': {'home': 12, 'away': 12}, 'model_status': 'old'},
+        {'home': 'Nobody', 'away': 'Vermont', 'projection': None, 'sample': None, 'model_status': 'Team names not matched exactly to ESPN'},
+        {'home': 'Other', 'away': 'Vermont', 'projection': {'home': 1, 'away': 1, 'total': 2}, 'sample': None, 'model_status': 'old'}]}
+
+
 class Shadow(unittest.TestCase):
-    def test_attaches_projection_and_caches_old_days(self):
+    def test_new_projection_replaces_old(self):
         now = datetime(2026, 11, 8, 15, tzinfo=timezone.utc)
-        state, res = {}, {'games': [{'home': 'Florida', 'away': 'Vermont'}, {'home': 'Nobody', 'away': 'Vermont'}]}
+        state, res = {}, games()
         sh.add_shadow(res, 'x', Totals, state, now)
-        self.assertIsNotNone(res['games'][0]['projection_v2'])
-        self.assertIsNone(res['games'][1]['projection_v2'])
+        g = res['games'][0]
+        self.assertEqual(g['projection']['margin'], 20.0)
+        self.assertNotIn('projection_v2', g)
+        self.assertIsNone(g['sample'])
+        self.assertIn('Opponent-adjusted', g['model_status'])
+        self.assertIsNone(res['games'][1]['projection'])
+        self.assertEqual(res['games'][1]['model_status'], 'Team names not matched exactly to ESPN')
+        self.assertIsNone(res['games'][2]['projection'])
+        self.assertEqual(res['games'][2]['model_status'], 'Insufficient completed-game history')
         first = Totals.calls
-        self.assertIn('20261101', state['ncaab_days'])
-        self.assertNotIn('20261108', state['ncaab_days'])
         sh.add_shadow(res, 'x', Totals, state, now)
         self.assertEqual(Totals.calls - first, 2)
 
-    def test_failure_is_reported_not_raised(self):
+    def test_failure_keeps_older_projection_and_says_so(self):
         class Bad(Totals):
             @staticmethod
             def get(url, **p):
                 raise ValueError
-        res = {'games': []}
+        res = games()
         sh.add_shadow(res, 'x', Bad, {}, datetime(2026, 11, 8, tzinfo=timezone.utc))
+        self.assertEqual(res['games'][0]['projection']['total'], 147)
         self.assertIn('unavailable', res['shadow_status'])
 
 
