@@ -1,0 +1,56 @@
+{
+ "updated": "2026-12-06T17:23:36.374025+00:00",
+ "days": 34,
+ "warmup_days": 14,
+ "note": "Walk-forward: each day predicted using only earlier games. margin_slope above 1 means predictions are too compressed toward zero; below 1 means too spread out.",
+ "by_lambda": {
+  "1": {
+   "games": 865,
+   "margin_mae": 11.07,
+   "margin_mae_if_predicting_zero": 14.71,
+   "total_mae": 14.41,
+   "total_bias": 1.23,
+   "margin_slope": 0.92
+  },
+  "2": {
+   "games": 865,
+   "margin_mae": 11.1,
+   "margin_mae_if_predicting_zero": 14.71,
+   "total_mae": 14.09,
+   "total_bias": 1.27,
+   "margin_slope": 1.019
+  },
+  "3": {
+   "games": 865,
+   "margin_mae": 11.17,
+   "margin_mae_if_predicting_zero": 14.71,
+   "total_mae": 13.95,
+   "total_bias": 1.3,
+   "margin_slope": 1.103
+  },
+  "4": {
+   "games": 865,
+   "margin_mae": 11.26,
+   "margin_mae_if_predicting_zero": 14.71,
+   "total_mae": 13.9,
+   "total_bias": 1.32,
+   "margin_slope": 1.179
+  },
+  "6": {
+   "games": 865,
+   "margin_mae": 11.48,
+   "margin_mae_if_predicting_zero": 14.71,
+   "total_mae": 13.89,
+   "total_bias": 1.35,
+   "margin_slope": 1.308
+  },
+  "8": {
+   "games": 865,
+   "margin_mae": 11.66,
+   "margin_mae_if_predicting_zero": 14.71,
+   "total_mae": 13.93,
+   "total_bias": 1.37,
+   "margin_slope": 1.415
+  }
+ }
+}
