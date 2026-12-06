@@ -1,7 +1,7 @@
 """Opponent-adjusted score ratings for NCAAB (shadow projection only)."""
 from datetime import datetime, timedelta
 
-LAMBDA = 6.0
+LAMBDA = 2.0
 HFA_MAX = 3.0
 ITERATIONS = 40
 MIN_GAMES = 3
