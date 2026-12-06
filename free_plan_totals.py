@@ -4,6 +4,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 import totals_pipeline as totals
+import ncaab_shadow
 
 STATE = Path('data/free-plan-totals.json')
 OUT = Path('docs/totals.json')
@@ -13,6 +14,7 @@ NOTE = ('FREE PLAN: game-total odds fetched at most once per league per UTC day.
         'Team-total odds are fetched at most once per game per UTC day once lines exist (about 1 credit per game); games with no posted lines are re-checked on each refresh at no credit cost. Requests pause at a 50-credit floor; unposted lines are unavailable, not inferred. '
         'NBA/NFL player-prop automatic refreshes are paused; manual runs still spend credits. '
         'Experimental recent-score model, not backtested; no pace, injury, weather or schedule-strength adjustments. '
+        'NCAAB games also carry a shadow opponent-adjusted projection (projection_v2), not backtested. '
         'NBA and NCAAB: all games in the next 24 hours. NFL and NCAAF: all games in the next 7 days. Decimal odds. '
         'Cached odds retain sportsbook timestamps and may be stale. '
         'A 25-credit reserve pauses further game-total requests after a low balance is reported.')
@@ -111,6 +113,13 @@ def main():
             print('ESPN team index unavailable:', route, type(exc).__name__)
             return {}
     totals.team_index = safe_index
+    original_build = totals.build_league
+    def build_with_shadow(label, config):
+        result = original_build(label, config)
+        if label == 'NCAAB':
+            ncaab_shadow.add_shadow(result, config[1], totals, state, now)
+        return result
+    totals.build_league = build_with_shadow
     leagues = []
     for label, config in totals.SPORTS.items():
         try:
