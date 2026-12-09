@@ -37,8 +37,8 @@ def load_consensus():
         for g in data.get('games', []):
             away = g.get('away', '').strip().lower()
             home = g.get('home', '').strip().lower()
-            lookup[(away, home)] = g
-            lookup[(home, away)] = g
+            lookup[(away, home)] = (g, False)
+            lookup[(home, away)] = (g, True)
         return lookup
     except Exception:
         return {}
@@ -62,21 +62,31 @@ def add_shadow(result, route, totals, state, now):
         away_name = g['away'].strip().lower()
         
         # Check external consensus first
-        c_entry = consensus_map.get((away_name, home_name)) or consensus_map.get((home_name, away_name))
-        if c_entry and c_entry.get('consensus_total') is not None:
-            tot = c_entry['consensus_total']
-            # If individual team scores exist, use them; otherwise split by half
-            g['projection'] = dict(
-                home=round(tot / 2.0, 1),
-                away=round(tot / 2.0, 1),
-                total=round(tot, 1)
-            )
-            src_count = c_entry.get('sources', 3)
-            g['model_status'] = f'Consensus model ({src_count}-source consensus: PropFinder, SportsLine, DRatings)'
-            g['sample'] = None
-            g.pop('projection_v2', None)
-            matched_consensus += 1
-            continue
+        match = consensus_map.get((away_name, home_name))
+        if match:
+            c_entry, is_flipped = match
+            if c_entry.get('consensus_total') is not None:
+                tot = c_entry['consensus_total']
+                ap = c_entry.get('away_projected')
+                hp = c_entry.get('home_projected')
+                if ap is not None and hp is not None:
+                    away_score = hp if is_flipped else ap
+                    home_score = ap if is_flipped else hp
+                else:
+                    away_score = round(tot / 2.0, 1)
+                    home_score = round(tot / 2.0, 1)
+                
+                g['projection'] = dict(
+                    home=home_score,
+                    away=away_score,
+                    total=tot
+                )
+                src_count = c_entry.get('sources', 3)
+                g['model_status'] = f'Consensus model ({src_count}-source consensus: PropFinder, SportsLine, DRatings)'
+                g['sample'] = None
+                g.pop('projection_v2', None)
+                matched_consensus += 1
+                continue
 
         # Fallback to opponent-adjusted model
         hi, ai = idx.get(totals.key(g['home'])), idx.get(totals.key(g['away']))
