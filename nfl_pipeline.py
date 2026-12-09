@@ -1,5 +1,5 @@
-"""Experimental NFL baseline. No injury, weather or matchup adjustments yet."""
-import json, os, re, unicodedata
+"""NFL props: 3-site consensus (RotoWire/FantasyPros/SportsLine) projection, historical spread. No injury, weather or matchup adjustments."""
+import csv, json, os, re, unicodedata
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import numpy as np
@@ -18,11 +18,29 @@ MARKETS = {
     'player_reception_yds': ('REC YDS', 'receiving_yards'),
     'player_receptions': ('REC', 'receptions'),
 }
+CONSENSUS_COLS = {
+    'player_pass_yds': 'pass_yds',
+    'player_pass_tds': 'pass_td',
+    'player_rush_yds': 'rush_yds',
+    'player_rush_attempts': 'rush_att',
+    'player_reception_yds': 'rec_yds',
+    'player_receptions': 'rec',
+}
+CONSENSUS_FILE = Path('data/nfl_consensus_week14.csv')
 BASE = 'https://api.the-odds-api.com/v4/sports/americanfootball_nfl'
 
 def name(s):
     s = unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower()
     return re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', s))
+
+def load_consensus():
+    if not CONSENSUS_FILE.exists():
+        return {}
+    out = {}
+    with CONSENSUS_FILE.open() as f:
+        for r in csv.DictReader(f):
+            out[name(r['player'])] = r
+    return out
 
 def request(path, **params):
     r = requests.get(BASE + path, params={'apiKey': os.environ['ODDS_API_KEY'], **params}, timeout=45)
@@ -42,6 +60,7 @@ def forecast(g, col, season):
 
 def main():
     now = datetime.now(timezone.utc)
+    consensus = load_consensus()
     events = request('/events')
     events = [e for e in events if now < datetime.fromisoformat(e['commence_time'].replace('Z','+00:00')) < now+timedelta(hours=48)]
     rows = []
@@ -78,6 +97,15 @@ def main():
                 h = h.tail(20)
                 label, col = MARKETS[market]
                 mu, sd = forecast(h,col,season)
+                status = 'Historical baseline (no consensus projection); injury status NOT connected'
+                crow = consensus.get(name(player))
+                ccol = CONSENSUS_COLS.get(market)
+                if crow and ccol and crow.get(ccol) not in (None, ''):
+                    cval = float(crow[ccol])
+                    if cval > 0:
+                        mu = cval
+                        sd = max(sd, mu*0.25, 1.0)
+                        status = 'Consensus projection (RotoWire, FantasyPros, SportsLine); injury status NOT connected'
                 if 'YDS' in label:
                     po = float(norm.sf(line,loc=mu,scale=sd))
                     pu = 1-po
@@ -98,9 +126,9 @@ def main():
                 edge = po-mp
                 over = max((b['Over'] for b in books.values() if 'Over' in b),default=None)
                 under = max((b['Under'] for b in books.values() if 'Under' in b),default=None)
-                rows.append(dict(player=player,team=str(h.iloc[-1].recent_team),opp=event['away_team']+' at '+event['home_team'],market=label,line=line,proj=round(mu,1),p_over=po,mkt_p_over=mp,edge=edge,pick='OVER' if edge>=0 else 'UNDER',best_over=over,best_under=under,status='Injury status NOT connected',sample=len(h),start=event['commence_time']))
+                rows.append(dict(player=player,team=str(h.iloc[-1].recent_team),opp=event['away_team']+' at '+event['home_team'],market=label,line=line,proj=round(mu,1),p_over=po,mkt_p_over=mp,edge=edge,pick='OVER' if edge>=0 else 'UNDER',best_over=over,best_under=under,status=status,sample=len(h),start=event['commence_time']))
     rows.sort(key=lambda r:abs(r['edge']),reverse=True)
-    payload = dict(updated=now.isoformat(),props=rows,message='Experimental historical baseline; not backtested. No injury, weather, matchup or role-change adjustments. Probabilities are conditional on playing. Decimal odds. Next 48 hours only.',skipped=skipped)
+    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 3-site consensus (RotoWire, FantasyPros, SportsLine) where available; spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. Decimal odds. Next 48 hours only.',skipped=skipped)
     target=Path('docs/nfl.json')
     target.parent.mkdir(exist_ok=True)
     temp=target.with_suffix('.tmp')
