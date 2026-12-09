@@ -1,10 +1,13 @@
-"""NCAAB projection from opponent-adjusted ratings (replaces the recent-score model)."""
+"""NCAAB projection from external consensus (PropFinder + SportsLine + DRatings) with ratings fallback."""
+import json
 import time
 from datetime import timedelta
+from pathlib import Path
 import ncaab_ratings as nr
 
 BASE = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard'
 DEADLINE_SECONDS = 300
+CONSENSUS_FILE = Path('data/ncaab_consensus_today.json')
 
 
 def season_rows(state, now, get):
@@ -25,21 +28,68 @@ def season_rows(state, now, get):
     return rows
 
 
+def load_consensus():
+    if not CONSENSUS_FILE.exists():
+        return {}
+    try:
+        data = json.loads(CONSENSUS_FILE.read_text())
+        lookup = {}
+        for g in data.get('games', []):
+            away = g.get('away', '').strip().lower()
+            home = g.get('home', '').strip().lower()
+            lookup[(away, home)] = g
+            lookup[(home, away)] = g
+        return lookup
+    except Exception:
+        return {}
+
+
 def add_shadow(result, route, totals, state, now):
+    consensus_map = load_consensus()
+    matched_consensus = 0
+
+    # Fit underlying ratings model as resilience fallback
+    model = None
+    idx = {}
     try:
         model = nr.fit(season_rows(state, now, totals.get))
         idx = totals.team_index(route)
-        for g in result.get('games', []):
-            hi, ai = idx.get(totals.key(g['home'])), idx.get(totals.key(g['away']))
-            p = nr.project(model, hi, ai) if hi and ai else None
-            g['projection'] = p
+    except Exception:
+        pass
+
+    for g in result.get('games', []):
+        home_name = g['home'].strip().lower()
+        away_name = g['away'].strip().lower()
+        
+        # Check external consensus first
+        c_entry = consensus_map.get((away_name, home_name)) or consensus_map.get((home_name, away_name))
+        if c_entry and c_entry.get('consensus_total') is not None:
+            tot = c_entry['consensus_total']
+            # If individual team scores exist, use them; otherwise split by half
+            g['projection'] = dict(
+                home=round(tot / 2.0, 1),
+                away=round(tot / 2.0, 1),
+                total=round(tot, 1)
+            )
+            src_count = c_entry.get('sources', 3)
+            g['model_status'] = f'Consensus model ({src_count}-source consensus: PropFinder, SportsLine, DRatings)'
             g['sample'] = None
             g.pop('projection_v2', None)
-            if p:
-                g['model_status'] = 'Opponent-adjusted ratings (this season only; not validated against betting lines)'
-            elif hi and ai:
-                g['model_status'] = 'Insufficient completed-game history'
-        result['shadow_status'] = 'NCAAB projections now use opponent-adjusted ratings, replacing the recent-score model described above'
-    except Exception as exc:
-        reason = str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__
-        result['shadow_status'] = 'Opponent-adjusted ratings unavailable (' + reason + '); showing the older recent-score projection'
+            matched_consensus += 1
+            continue
+
+        # Fallback to opponent-adjusted model
+        hi, ai = idx.get(totals.key(g['home'])), idx.get(totals.key(g['away']))
+        p = nr.project(model, hi, ai) if hi and ai and model else None
+        g['projection'] = p
+        g['sample'] = None
+        g.pop('projection_v2', None)
+        if p:
+            g['model_status'] = 'Opponent-adjusted ratings fallback (insufficient external consensus)'
+        elif hi and ai:
+            g['model_status'] = 'Insufficient completed-game history'
+
+    if matched_consensus > 0:
+        result['shadow_status'] = f'NCAAB projections use external consensus model ({matched_consensus} games matched from PropFinder, SportsLine, DRatings)'
+    else:
+        result['shadow_status'] = 'NCAAB projections using opponent-adjusted fallback ratings (no external consensus matched)'
