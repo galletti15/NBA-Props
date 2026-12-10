@@ -33,6 +33,19 @@ def name(s):
     s = unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower()
     return re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', s))
 
+def team_code(t):
+    t = str(t).upper()
+    return {'JAC': 'JAX', 'LA': 'LAR', 'WSH': 'WAS'}.get(t, t)
+
+def pick_player(v, team):
+    best = None
+    for pid, p in v.groupby('player_id'):
+        last = p.iloc[-1]
+        key = (team is not None and team_code(last.recent_team) == team, int(last.season), int(last.week), len(p))
+        if best is None or key > best[0]:
+            best = (key, p)
+    return best[1]
+
 def load_consensus():
     if not CONSENSUS_FILE.exists():
         return {}
@@ -73,6 +86,7 @@ def main():
     rows = []
     skipped = 0
     skip_reasons = {}
+    resolved_duplicates = {}
     odds_names = set()
     if events:
         season = now.year if now.month >= 8 else now.year-1
@@ -100,15 +114,17 @@ def main():
                         sides = pairs.setdefault(key,{}).setdefault(book['key'],{})
                         sides[out['name']] = float(out['price'])
             for (player, market, line), books in pairs.items():
-                odds_names.add(name(player))
-                h = groups.get(name(player))
+                n = name(player)
+                odds_names.add(n)
+                h = groups.get(n)
+                if h is None and n in all_groups:
+                    crow0 = consensus.get(n)
+                    team0 = team_code(crow0['team']) if crow0 else None
+                    h = pick_player(all_groups[n], team0)
+                    resolved_duplicates[player] = str(h.iloc[-1].recent_team)
                 if h is None:
                     skipped += 1
-                    n = name(player)
-                    if n in all_groups:
-                        skip_reasons[player] = 'duplicate name in nflverse history'
-                    else:
-                        skip_reasons[player] = 'no nflverse history match'
+                    skip_reasons[player] = 'no nflverse history match'
                     continue
                 if len(h) < 4:
                     skipped += 1
@@ -118,7 +134,7 @@ def main():
                 label, col = MARKETS[market]
                 mu, sd = forecast(h,col,season)
                 status = 'Historical baseline (no consensus projection); injury status NOT connected'
-                crow = consensus.get(name(player))
+                crow = consensus.get(n)
                 ccol = CONSENSUS_COLS.get(market)
                 if crow and ccol and crow.get(ccol) not in (None, ''):
                     cval = float(crow[ccol])
@@ -148,9 +164,9 @@ def main():
                 under = max((b['Under'] for b in books.values() if 'Under' in b),default=None)
                 rows.append(dict(player=player,team=str(h.iloc[-1].recent_team),opp=event['away_team']+' at '+event['home_team'],market=label,line=line,proj=round(mu,1),p_over=po,mkt_p_over=mp,edge=edge,pick='OVER' if edge>=0 else 'UNDER',best_over=over,best_under=under,status=status,sample=len(h),start=event['commence_time']))
     rows.sort(key=lambda r:abs(r['edge']),reverse=True)
-    teams = {x['team'] for x in rows}
-    no_lines = sorted(r['player'] for k, r in consensus.items() if k not in odds_names and r.get('team') in teams)
-    diagnostics = dict(updated=now.isoformat(), skip_reasons=skip_reasons, consensus_players_without_lines=no_lines, odds_player_count=len(odds_names), players_with_props=sorted({r['player'] for r in rows}))
+    teams = {team_code(x['team']) for x in rows}
+    no_lines = sorted(r['player'] for k, r in consensus.items() if k not in odds_names and team_code(r.get('team')) in teams)
+    diagnostics = dict(updated=now.isoformat(), skip_reasons=skip_reasons, resolved_duplicates=resolved_duplicates, consensus_players_without_lines=no_lines, odds_player_count=len(odds_names), players_with_props=sorted({r['player'] for r in rows}))
     payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 3-site consensus (RotoWire, FantasyPros, SportsLine) where available; spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. Decimal odds. Next 48 hours only.',skipped=skipped)
     write_json('docs/nfl.json', payload)
     write_json('docs/nfl_diagnostics.json', diagnostics)
