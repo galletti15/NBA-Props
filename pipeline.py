@@ -15,6 +15,15 @@ CONS_TEAM = {"GS":"GSW","NY":"NYK","NO":"NOP","PHO":"PHX","SA":"SAS"}
 HDR = {"User-Agent": "Mozilla/5.0"}
 P_PLAY = {"out":0.0,"doubtful":0.1,"questionable":0.5,"day-to-day":0.7,"probable":0.9}
 K_PRIOR, W_LAST = 400.0, 0.35   # tune with backtest.py
+NAME_ALIASES = {
+    "nic claxton": "nicolas claxton",
+    "bones hyland": "nahshon hyland",
+    "cam thomas": "cameron thomas",
+    "dominick barlow": "dom barlow",
+    "ronald holland": "ron holland",
+    "ronald holland ii": "ron holland",
+    "elijah harkless": "ej harkless"
+}
 TEAM_ABBR = {"Atlanta Hawks":"ATL","Boston Celtics":"BOS","Brooklyn Nets":"BKN","Charlotte Hornets":"CHA",
  "Chicago Bulls":"CHI","Cleveland Cavaliers":"CLE","Dallas Mavericks":"DAL","Denver Nuggets":"DEN",
  "Detroit Pistons":"DET","Golden State Warriors":"GSW","Houston Rockets":"HOU","Indiana Pacers":"IND",
@@ -38,7 +47,11 @@ def load_consensus():
             for s in MARKETS.values():
                 v = r.get(s.lower())
                 row[s] = float(v) if v not in (None, "") else None
-            out[norm(r["player"])] = row
+            p_key = norm(r["player"])
+            out[p_key] = row
+            p_alias = NAME_ALIASES.get(p_key)
+            if p_alias and p_alias not in out:
+                out[p_alias] = row
     return out
 
 
@@ -189,7 +202,7 @@ def main():
     if not df.empty:
         for (player, mkt), g in df.groupby(["player","market"]):
             stat = MARKETS[mkt]; k = norm(player)
-            cr = cons.get(k)
+            cr = cons.get(k) or cons.get(NAME_ALIASES.get(k, k))
             if cr is None or cr.get(stat) is None: continue
             pp = play_prob(inj, player)
             if pp == 0: continue
