@@ -58,6 +58,13 @@ def forecast(g, col, season):
     sd = max(float(np.sqrt(np.average((x-mu)**2, weights=w))), abs(mu)*0.25, 1.0)
     return mu, sd
 
+def write_json(path, payload):
+    target = Path(path)
+    target.parent.mkdir(exist_ok=True)
+    temp = target.with_suffix('.tmp')
+    temp.write_text(json.dumps(payload, allow_nan=False))
+    temp.replace(target)
+
 def main():
     now = datetime.now(timezone.utc)
     consensus = load_consensus()
@@ -141,14 +148,12 @@ def main():
                 under = max((b['Under'] for b in books.values() if 'Under' in b),default=None)
                 rows.append(dict(player=player,team=str(h.iloc[-1].recent_team),opp=event['away_team']+' at '+event['home_team'],market=label,line=line,proj=round(mu,1),p_over=po,mkt_p_over=mp,edge=edge,pick='OVER' if edge>=0 else 'UNDER',best_over=over,best_under=under,status=status,sample=len(h),start=event['commence_time']))
     rows.sort(key=lambda r:abs(r['edge']),reverse=True)
-    no_lines = sorted(r['player'] for k, r in consensus.items() if k not in odds_names and r.get('team') in {x['team'] for x in rows})
-    diagnostics = dict(skip_reasons=skip_reasons, consensus_players_without_lines=no_lines, odds_player_count=len(odds_names))
-    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 3-site consensus (RotoWire, FantasyPros, SportsLine) where available; spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. Decimal odds. Next 48 hours only.',skipped=skipped,diagnostics=diagnostics)
-    target=Path('docs/nfl.json')
-    target.parent.mkdir(exist_ok=True)
-    temp=target.with_suffix('.tmp')
-    temp.write_text(json.dumps(payload,allow_nan=False))
-    temp.replace(target)
+    teams = {x['team'] for x in rows}
+    no_lines = sorted(r['player'] for k, r in consensus.items() if k not in odds_names and r.get('team') in teams)
+    diagnostics = dict(updated=now.isoformat(), skip_reasons=skip_reasons, consensus_players_without_lines=no_lines, odds_player_count=len(odds_names), players_with_props=sorted({r['player'] for r in rows}))
+    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 3-site consensus (RotoWire, FantasyPros, SportsLine) where available; spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. Decimal odds. Next 48 hours only.',skipped=skipped)
+    write_json('docs/nfl.json', payload)
+    write_json('docs/nfl_diagnostics.json', diagnostics)
 
 if __name__ == '__main__':
     main()
