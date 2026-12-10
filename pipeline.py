@@ -1,5 +1,6 @@
 """NBA prop projection pipeline. Run: python pipeline.py  (needs ODDS_API_KEY env)"""
-import os, json, math, datetime as dt, requests, numpy as np, pandas as pd
+import os, csv, json, math, datetime as dt, requests, numpy as np, pandas as pd
+from pathlib import Path
 from scipy import stats as st
 from espn_data import update_history, norm
 
@@ -9,6 +10,8 @@ BASE = "https://api.the-odds-api.com/v4/sports/basketball_nba"
 MARKETS = {"player_points":"PTS","player_rebounds":"REB","player_assists":"AST",
            "player_threes":"FG3M","player_steals":"STL","player_blocks":"BLK"}
 OUT = "docs/data.json"
+CONSENSUS_FILE = Path("data/nba_consensus_today.csv")
+CONS_TEAM = {"GS":"GSW","NY":"NYK","NO":"NOP","PHO":"PHX","SA":"SAS"}
 HDR = {"User-Agent": "Mozilla/5.0"}
 P_PLAY = {"out":0.0,"doubtful":0.1,"questionable":0.5,"day-to-day":0.7,"probable":0.9}
 K_PRIOR, W_LAST = 400.0, 0.35   # tune with backtest.py
@@ -23,6 +26,20 @@ TEAM_ABBR = {"Atlanta Hawks":"ATL","Boston Celtics":"BOS","Brooklyn Nets":"BKN",
 
 class OddsAPIError(RuntimeError):
     """Safe-to-log Odds API failure."""
+
+
+def load_consensus():
+    if not CONSENSUS_FILE.exists():
+        return {}
+    out = {}
+    with CONSENSUS_FILE.open() as f:
+        for r in csv.DictReader(f):
+            row = {"team": r["team"]}
+            for s in MARKETS.values():
+                v = r.get(s.lower())
+                row[s] = float(v) if v not in (None, "") else None
+            out[norm(r["player"])] = row
+    return out
 
 
 def odds_request(path, expected_type, **params):
@@ -118,20 +135,6 @@ def props(ev):
                                      over=s["Over"], under=s["Under"], game=ev))
     return rows
 
-def teammate_boost(cur, team, player, inj):
-    """Usage/minutes uplift when high-usage teammates are out or doubtful."""
-    t = cur[cur.TEAM_ABBREVIATION == team]
-    g = t.groupby("PLAYER_NAME").agg(mn=("MIN","mean"), n=("MIN","size"),
-        fga=("FGA","mean"), fta=("FTA","mean"), tov=("TOV","mean"))
-    g = g[(g.mn >= 15) & (g.n >= 5)]
-    g["u"] = (g.fga + 0.44*g.fta + g.tov) * g.mn / 36
-    tot = g.u.sum()
-    if tot <= 0: return 0.0
-    me = norm(player)
-    missing = sum((row.u/tot) * (1 - play_prob(inj, nm)) for nm, row in g.iterrows() if norm(nm) != me)
-    missing = min(missing, 0.6)
-    return float(min(0.25, 0.5 * missing / (1 - missing)))
-
 def imp(a): return 100/(a+100) if a > 0 else -a/(-a+100)
 def novig(o, u): po, pu = imp(o), imp(u); return po/(po+pu)
 def wavg(x, w): x, w = np.asarray(x, float), np.asarray(w, float); return (x*w).sum()/w.sum()
@@ -171,6 +174,8 @@ def main():
     cur = hist[hist.GAME_DATE >= SEASON_START]; prev = hist[hist.GAME_DATE < SEASON_START]
     print("history rows", len(hist), "current-season rows", len(cur))
     ctx = team_ctx(cur) if len(cur) else {}
+    cons = load_consensus()
+    print("consensus players", len(cons))
     inj = injuries(); sp = spreads()
     rows = []
     for ev in odds_events():
@@ -184,31 +189,36 @@ def main():
     if not df.empty:
         for (player, mkt), g in df.groupby(["player","market"]):
             stat = MARKETS[mkt]; k = norm(player)
-            c = cur[cur.KEY == k]; p = prev[prev.KEY == k]
-            if len(c) + len(p) < 15: continue
+            cr = cons.get(k)
+            if cr is None or cr.get(stat) is None: continue
             pp = play_prob(inj, player)
             if pp == 0: continue
+            c = cur[cur.KEY == k]; p = prev[prev.KEY == k]
             ev = g.iloc[0]["game"]
-            team = (c if len(c) else p).sort_values("GAME_DATE").iloc[-1].TEAM_ABBREVIATION
+            team = CONS_TEAM.get(cr["team"], cr["team"])
             home, away = TEAM_ABBR.get(ev["home_team"]), TEAM_ABBR.get(ev["away_team"])
             opp = away if team == home else home
             od, op = ctx.get(opp, (1, 1)); _, own = ctx.get(team, (1, 1))
             b2b = bool(len(c) and (pd.Timestamp(ev["commence_time"]).tz_localize(None) - c.GAME_DATE.max()).days <= 1)
-            usage = teammate_boost(cur, team, player, inj)
             hs = sp.get(ev["id"], 0.0); spread = hs if team == home else -hs
-            mu, ve = project(c, p, stat, od, op, own, b2b, spread, usage)
+            mu = float(cr[stat])
+            if len(c) + len(p) >= 15:
+                _, ve = project(c, p, stat, od, op, own, b2b, spread, 0.0)
+            else:
+                ve = 0.05
             line = float(g.line.median())
             bo = g.loc[g.over.idxmax()]; bu = g.loc[g.under.idxmax()]
             po = p_over(mu, line, ve, stat)
             fair = float(np.mean([novig(r.over, r.under) for r in g.itertuples()]))
             out.append(dict(player=player, team=team, opp=opp, market=stat, proj=round(mu, 2), line=line,
                 p_over=round(po, 3), mkt_p_over=round(fair, 3), edge=round((po-fair)*pp, 3),
-                play_prob=pp, usage_boost=round(usage, 3), spread=spread,
+                play_prob=pp, usage_boost=0.0, spread=spread,
                 pick="OVER" if po > fair else "UNDER", best_over=f"{bo.over:+d} {bo.book}",
                 best_under=f"{bu.under:+d} {bu.book}", status=inj.get(k, "").lower() or "healthy",
-                tip=ev["commence_time"]))
+                tip=ev["commence_time"], proj_source="consensus"))
         out.sort(key=lambda r: -abs(r["edge"]))
-    json.dump({"updated": dt.datetime.utcnow().isoformat()+"Z", "props": out}, open(OUT, "w"))
+    msg = "Projections are the average of RotoWire, FantasyPros and SportsLine. Players without a consensus projection are not shown."
+    json.dump({"updated": dt.datetime.utcnow().isoformat()+"Z", "message": msg, "props": out}, open(OUT, "w"))
     print(len(out), "props written")
 
 if __name__ == "__main__": main()
