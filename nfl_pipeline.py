@@ -65,6 +65,8 @@ def main():
     events = [e for e in events if now < datetime.fromisoformat(e['commence_time'].replace('Z','+00:00')) < now+timedelta(hours=48)]
     rows = []
     skipped = 0
+    skip_reasons = {}
+    odds_names = set()
     if events:
         season = now.year if now.month >= 8 else now.year-1
         g = nfl.load_player_stats([season-1, season]).to_pandas()
@@ -77,7 +79,8 @@ def main():
             g = g[g.season_type == 'REG']
         g = g.sort_values(['season','week'])
         g['match_name'] = g.player_display_name.map(name)
-        groups = {k:v for k,v in g.groupby('match_name') if v.player_id.nunique()==1}
+        all_groups = {k:v for k,v in g.groupby('match_name')}
+        groups = {k:v for k,v in all_groups.items() if v.player_id.nunique()==1}
         for event in events:
             data = request('/events/'+event['id']+'/odds', regions='us', markets=','.join(MARKETS), oddsFormat='decimal')
             pairs = {}
@@ -90,9 +93,19 @@ def main():
                         sides = pairs.setdefault(key,{}).setdefault(book['key'],{})
                         sides[out['name']] = float(out['price'])
             for (player, market, line), books in pairs.items():
+                odds_names.add(name(player))
                 h = groups.get(name(player))
-                if h is None or len(h) < 4:
+                if h is None:
                     skipped += 1
+                    n = name(player)
+                    if n in all_groups:
+                        skip_reasons[player] = 'duplicate name in nflverse history'
+                    else:
+                        skip_reasons[player] = 'no nflverse history match'
+                    continue
+                if len(h) < 4:
+                    skipped += 1
+                    skip_reasons[player] = 'fewer than 4 games of history'
                     continue
                 h = h.tail(20)
                 label, col = MARKETS[market]
@@ -128,7 +141,9 @@ def main():
                 under = max((b['Under'] for b in books.values() if 'Under' in b),default=None)
                 rows.append(dict(player=player,team=str(h.iloc[-1].recent_team),opp=event['away_team']+' at '+event['home_team'],market=label,line=line,proj=round(mu,1),p_over=po,mkt_p_over=mp,edge=edge,pick='OVER' if edge>=0 else 'UNDER',best_over=over,best_under=under,status=status,sample=len(h),start=event['commence_time']))
     rows.sort(key=lambda r:abs(r['edge']),reverse=True)
-    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 3-site consensus (RotoWire, FantasyPros, SportsLine) where available; spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. Decimal odds. Next 48 hours only.',skipped=skipped)
+    no_lines = sorted(r['player'] for k, r in consensus.items() if k not in odds_names and r.get('team') in {x['team'] for x in rows})
+    diagnostics = dict(skip_reasons=skip_reasons, consensus_players_without_lines=no_lines, odds_player_count=len(odds_names))
+    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 3-site consensus (RotoWire, FantasyPros, SportsLine) where available; spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. Decimal odds. Next 48 hours only.',skipped=skipped,diagnostics=diagnostics)
     target=Path('docs/nfl.json')
     target.parent.mkdir(exist_ok=True)
     temp=target.with_suffix('.tmp')
