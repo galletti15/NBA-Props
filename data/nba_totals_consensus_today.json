@@ -1,0 +1,19 @@
+{
+  "updated": "2026-12-11T10:25:00Z",
+  "games": [
+    {
+      "away": "San Antonio Spurs",
+      "home": "Boston Celtics",
+      "away_projected": 109.6,
+      "home_projected": 109.6,
+      "market_total": 213.5,
+      "propfinder": 216.0,
+      "sportsline": 223.0,
+      "dratings": 218.8,
+      "consensus_total": 219.3,
+      "edge": 5.8,
+      "lean": "OVER",
+      "sources": 3
+    }
+  ]
+}
