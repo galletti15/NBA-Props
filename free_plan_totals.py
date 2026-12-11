@@ -13,8 +13,7 @@ TEAM_RESERVE = 50
 NOTE = ('FREE PLAN: game-total odds fetched at most once per league per UTC day. '
         'Team-total odds are fetched at most once per game per UTC day once lines exist (about 1 credit per game); games with no posted lines are re-checked on each refresh at no credit cost. Requests pause at a 50-credit floor; unposted lines are unavailable, not inferred. '
         'NBA/NFL player-prop automatic refreshes are paused; manual runs still spend credits. '
-        'Experimental recent-score model, not backtested; no pace, injury, weather or schedule-strength adjustments. '
-        'NCAAB games also carry a shadow opponent-adjusted projection (projection_v2), not backtested. '
+        'Projections use 3-source consensus (PropFinder, SportsLine, DRatings) where available. '
         'NBA and NCAAB: all games in the next 24 hours. NFL and NCAAF: all games in the next 7 days. Decimal odds. '
         'Cached odds retain sportsbook timestamps and may be stale. '
         'A 25-credit reserve pauses further game-total requests after a low balance is reported.')
@@ -116,7 +115,7 @@ def main():
     original_build = totals.build_league
     def build_with_shadow(label, config):
         result = original_build(label, config)
-        if label == 'NCAAB':
+        if label in ('NCAAB', 'NBA', 'NFL', 'NCAAF'):
             ncaab_shadow.add_shadow(result, config[1], totals, state, now)
         return result
     totals.build_league = build_with_shadow
