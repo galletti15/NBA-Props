@@ -10,73 +10,129 @@ FILES = {
 }
 
 NAME_ALIASES = {
-    'ncaatstate': 'ncstate',
+    'ncstate': 'ncstate',
+    'ncst': 'ncstate',
     'northcarolinastate': 'ncstate',
     'uncgreensboro': 'uncg',
+    'uncg': 'uncg',
     'tennesseestate': 'tnst',
+    'tnst': 'tnst',
     'westernillinois': 'wiu',
+    'wiu': 'wiu',
     'southcarolinastate': 'scst',
+    'scst': 'scst',
     'northernkentucky': 'nku',
+    'nku': 'nku',
     'northcarolinacentral': 'nccu',
+    'nccu': 'nccu',
     'coloradostate': 'colost',
+    'colost': 'colost',
     'kansasstate': 'kstate',
+    'kstate': 'kstate',
     'oregonstate': 'orst',
+    'orst': 'orst',
     'sandiegostate': 'sdst',
+    'sdst': 'sdst',
     'montanastate': 'monst',
+    'monst': 'monst',
     'northerniowa': 'niowa',
+    'niowa': 'niowa',
     'ucirvine': 'ucirv',
+    'ucirv': 'ucirv',
     'prairieviewam': 'pvam',
     'prairieview': 'pvam',
+    'pvam': 'pvam',
     'grandcanyon': 'gc',
+    'gc': 'gc',
     'memphis': 'memp',
+    'memp': 'memp',
     'wichitastate': 'wichst',
+    'wichst': 'wichst',
 }
 
-def clean(s):
+STOPWORDS = {
+    'university', 'college', 'state', 'st', 'the', 'of', 'at',
+    # Common mascots
+    'wildcats', 'bulldogs', 'tigers', 'panthers', 'cougars', 'eagles', 'rams',
+    'beavers', 'norse', 'knights', 'spartans', 'wolfpack', 'leathernecks',
+    'shockers', 'antelopes', 'aztecs', 'bobcats', 'anteaters', 'toreros',
+    'boilermakers', 'volunteers', 'cowboys', 'pioneers', 'roadrunners', 'lions'
+}
+
+def clean_alphanumeric(s):
     s = unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower()
-    cleaned = re.sub(r'[^a-z0-9]', '', s)
-    return NAME_ALIASES.get(cleaned, cleaned)
+    return re.sub(r'[^a-z0-9]', '', s)
+
+def get_tokens(s):
+    s = unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower()
+    return set(re.findall(r'[a-z0-9]+', s))
+
+def normalize_team(s):
+    alpha = clean_alphanumeric(s)
+    if alpha in NAME_ALIASES:
+        return NAME_ALIASES[alpha]
+    
+    tokens = [t for t in re.findall(r'[a-z0-9]+', s.lower()) if t not in STOPWORDS]
+    if tokens:
+        clean_core = ''.join(tokens)
+        if clean_core in NAME_ALIASES:
+            return NAME_ALIASES[clean_core]
+        return clean_core
+    return alpha
 
 def load_consensus(sport):
     fpath = FILES.get(sport)
     if not fpath or not fpath.exists():
-        return {}
+        return []
     try:
         data = json.loads(fpath.read_text())
-        lookup = {}
-        for g in data.get('games', []):
-            away = clean(g.get('away', ''))
-            home = clean(g.get('home', ''))
-            lookup[(away, home)] = (g, False)
-            lookup[(home, away)] = (g, True)
-        return lookup
+        return data.get('games', [])
     except Exception:
-        return {}
+        return []
 
-def match_teams(away_raw, home_raw, consensus_map):
-    a = clean(away_raw)
-    h = clean(home_raw)
+def match_single_team(name1, name2):
+    c1 = clean_alphanumeric(name1)
+    c2 = clean_alphanumeric(name2)
+    if c1 == c2:
+        return True
     
-    # Exact cleaned match
-    if (a, h) in consensus_map:
-        return consensus_map[(a, h)]
+    n1 = normalize_team(name1)
+    n2 = normalize_team(name2)
+    if n1 == n2 or n1 in c2 or n2 in c1 or n1 in n2 or n2 in n1:
+        return True
     
-    # Substring / partial match on clean tokens
-    for (ca, ch), val in consensus_map.items():
-        if (ca in a or a in ca) and (ch in h or h in ch):
-            return val
+    # Significant token overlap (ignoring common mascots / stop words)
+    t1 = {t for t in get_tokens(name1) if t not in STOPWORDS}
+    t2 = {t for t in get_tokens(name2) if t not in STOPWORDS}
+    if t1 and t2 and (t1.issubset(t2) or t2.issubset(t1) or (t1 & t2)):
+        return True
+    
+    return False
+
+def find_consensus_game(away_raw, home_raw, consensus_games):
+    for g in consensus_games:
+        c_away = g.get('away', '')
+        c_home = g.get('home', '')
+        
+        # Straight match
+        if match_single_team(away_raw, c_away) and match_single_team(home_raw, c_home):
+            return g, False
+        
+        # Flipped match
+        if match_single_team(away_raw, c_home) and match_single_team(home_raw, c_away):
+            return g, True
     return None
 
 def add_shadow(result, route, totals, state, now):
     league = result.get('league')
-    consensus_map = load_consensus(league)
+    consensus_games = load_consensus(league)
     matched_consensus = 0
 
     for g in result.get('games', []):
         home_name = g['home']
         away_name = g['away']
         
-        match = match_teams(away_name, home_name, consensus_map) if consensus_map else None
+        match = find_consensus_game(away_name, home_name, consensus_games) if consensus_games else None
         if match:
             c_entry, is_flipped = match
             if c_entry.get('consensus_total') is not None:
@@ -103,7 +159,7 @@ def add_shadow(result, route, totals, state, now):
                 continue
 
         # If it's a sport configured with consensus files but this game wasn't matched
-        if league in ('NCAAB', 'NBA', 'NFL') and consensus_map:
+        if league in ('NCAAB', 'NBA', 'NFL') and consensus_games:
             g['projection'] = None
             g['sample'] = None
             g.pop('projection_v2', None)
