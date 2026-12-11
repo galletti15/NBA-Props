@@ -9,9 +9,33 @@ FILES = {
     'NCAAF': Path('data/ncaaf_totals_consensus_today.json')
 }
 
+NAME_ALIASES = {
+    'ncaatstate': 'ncstate',
+    'northcarolinastate': 'ncstate',
+    'uncgreensboro': 'uncg',
+    'tennesseestate': 'tnst',
+    'westernillinois': 'wiu',
+    'southcarolinastate': 'scst',
+    'northernkentucky': 'nku',
+    'northcarolinacentral': 'nccu',
+    'coloradostate': 'colost',
+    'kansasstate': 'kstate',
+    'oregonstate': 'orst',
+    'sandiegostate': 'sdst',
+    'montanastate': 'monst',
+    'northerniowa': 'niowa',
+    'ucirvine': 'ucirv',
+    'prairieviewam': 'pvam',
+    'prairieview': 'pvam',
+    'grandcanyon': 'gc',
+    'memphis': 'memp',
+    'wichitastate': 'wichst',
+}
+
 def clean(s):
     s = unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower()
-    return re.sub(r'[^a-z0-9]', '', s)
+    cleaned = re.sub(r'[^a-z0-9]', '', s)
+    return NAME_ALIASES.get(cleaned, cleaned)
 
 def load_consensus(sport):
     fpath = FILES.get(sport)
@@ -37,7 +61,7 @@ def match_teams(away_raw, home_raw, consensus_map):
     if (a, h) in consensus_map:
         return consensus_map[(a, h)]
     
-    # Substring / partial match
+    # Substring / partial match on clean tokens
     for (ca, ch), val in consensus_map.items():
         if (ca in a or a in ca) and (ch in h or h in ch):
             return val
