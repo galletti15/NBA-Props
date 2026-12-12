@@ -10,6 +10,31 @@ FILES = {
 }
 
 NAME_ALIASES = {
+    # Florida International
+    'floridaintl': 'fiu',
+    'floridainternational': 'fiu',
+    'fiu': 'fiu',
+    # UMKC / Kansas City
+    'umkc': 'kansascity',
+    'kansascity': 'kansascity',
+    # IUPUI / IU Indianapolis
+    'iupui': 'iuindianapolis',
+    'iuindianapolis': 'iuindianapolis',
+    'iuin': 'iuindianapolis',
+    # Loyola Chicago
+    'loyolachi': 'loyolachicago',
+    'loyolachicago': 'loyolachicago',
+    # Southeast Missouri State
+    'semissouri': 'southeastmissouristate',
+    'semissourist': 'southeastmissouristate',
+    'southeastmissouristate': 'southeastmissouristate',
+    'semo': 'southeastmissouristate',
+    # UIC
+    'uic': 'uic',
+    'illinois-chicago': 'uic',
+    'illinoischicago': 'uic',
+    'illchi': 'uic',
+    # Existing aliases
     'ncstate': 'ncstate',
     'ncst': 'ncstate',
     'northcarolinastate': 'ncstate',
@@ -56,7 +81,10 @@ STOPWORDS = {
     'wildcats', 'bulldogs', 'tigers', 'panthers', 'cougars', 'eagles', 'rams',
     'beavers', 'norse', 'knights', 'spartans', 'wolfpack', 'leathernecks',
     'shockers', 'antelopes', 'aztecs', 'bobcats', 'anteaters', 'toreros',
-    'boilermakers', 'volunteers', 'cowboys', 'pioneers', 'roadrunners', 'lions'
+    'boilermakers', 'volunteers', 'cowboys', 'pioneers', 'roadrunners', 'lions',
+    'musketeers', 'flames', 'bonnies', 'owls', 'kangaroos', 'redhawks',
+    'jaguars', 'ramblers', 'riverhawks', 'racers', 'broncos', 'highlanders',
+    'goldenbears', 'wolves', 'commodores'
 }
 
 def clean_alphanumeric(s):
