@@ -62,14 +62,38 @@ function matchGame(home, away, list) {
 function draw() {
   if (!data) return;
   const selectedLeague = $('league').value;
-  const l = data.leagues.find(x => x.league === selectedLeague);
-  if (!l) {
-    $('cards').textContent = 'Waiting for first totals refresh.';
-    return;
-  }
-  const s = $('search').value.toLowerCase();
+  let l = data.leagues.find(x => x.league === selectedLeague);
   const cList = consensusData[selectedLeague] || [];
-  $('notice').textContent = data.note + ' ' + (l.errors || []).join('; ') + (cList.length ? ` (${selectedLeague} 3-source consensus active)` : '');
+
+  if (!l || !l.games || !l.games.length) {
+    if (cList.length) {
+      l = {
+        league: selectedLeague,
+        available_games: cList.length,
+        errors: [],
+        games: cList.map(cg => ({
+          home: cg.home,
+          away: cg.away,
+          start: new Date().toISOString(),
+          projection: {
+            total: cg.consensus_total,
+            home: cg.home_projected ?? +(cg.consensus_total / 2).toFixed(1),
+            away: cg.away_projected ?? +(cg.consensus_total / 2).toFixed(1)
+          },
+          model_status: `Consensus model (${cg.sources || 3}-source consensus: PropFinder, SportsLine, DRatings)`,
+          game_quotes: cg.market_total ? [{ book: 'Consensus Market', line: cg.market_total, over: 1.91, under: 1.91 }] : [],
+          home_quotes: [],
+          away_quotes: []
+        }))
+      };
+    } else {
+      $('cards').textContent = 'Waiting for upcoming games or market refresh.';
+      return;
+    }
+  }
+
+  const s = $('search').value.toLowerCase();
+  $('notice').textContent = (data.note || '') + ' ' + (l.errors || []).join('; ') + (cList.length ? ` (${selectedLeague} 3-source consensus active)` : '');
   $('cards').innerHTML = `<div class=\"card\"><small>Showing ${esc(l.games.length)} of ${esc(l.available_games ?? 'unknown')} upcoming games. Filtered to: BetMGM, FanDuel, DraftKings, Caesars, Novig, theScore Bet, Fanatics. Odds: American. Difference = projection minus book line.</small></div>` + l.games.filter(g => (g.home + ' ' + g.away).toLowerCase().includes(s)).map(g => {
     let p = g.projection;
     let modelStatus = g.model_status;
@@ -81,7 +105,7 @@ function draw() {
       p = { total: tot, home: hp, away: ap };
       modelStatus = `Consensus model (${cg.sources || 3}-source consensus: PropFinder, SportsLine, DRatings)`;
     }
-    return `<div class=\"card\"><h3>${esc(g.away)} at ${esc(g.home)}</h3><small>${esc(new Date(g.start).toLocaleString())}</small><p>${esc(modelStatus)}${g.sample && !cg ? ' · Sample: ' + esc(g.sample.home) + ' home-team games / ' + esc(g.sample.away) + ' away-team games' : ''}</p>${$('view').value === 'game' ? `<p>Projected game total: ${p ? esc(p.total) : 'Unavailable'}</p>${lines(g.game_quotes, p?.total)}` : `<h4>${esc(g.home)}</h4><p>Projected points: ${p ? esc(p.home) : 'Unavailable'}</p>${lines(g.home_quotes, p?.home)}<h4>${esc(g.away)}</h4><p>Projected points: ${p ? esc(p.away) : 'Unavailable'}</p>${lines(g.away_quotes, p?.away)}<small>${esc(g.team_odds_status)}</small>`}</div>`;
+    return `<div class=\"card\"><h3>${esc(g.away)} at ${esc(g.home)}</h3><small>${esc(new Date(g.start).toLocaleString())}</small><p>${esc(modelStatus)}${g.sample && !cg ? ' · Sample: ' + esc(g.sample.home) + ' home-team games / ' + esc(g.sample.away) + ' away-team games' : ''}</p>${$('view').value === 'game' ? `<p>Projected game total: ${p ? esc(p.total) : 'Unavailable'}</p>${lines(g.game_quotes, p?.total)}` : `<h4>${esc(g.home)}</h4><p>Projected points: ${p ? esc(p.home) : 'Unavailable'}</p>${lines(g.home_quotes, p?.home)}<h4>${esc(g.away)}</h4><p>Projected points: ${p ? esc(p.away) : 'Unavailable'}</p>${lines(g.away_quotes, p?.away)}<small>${esc(g.team_odds_status || '')}</small>`}</div>`;
   }).join('');
   if (!l.games.length) $('cards').innerHTML += '<div class=\"card\">No games loaded. Check the message above for feed errors, or wait for upcoming markets.</div>';
 }
@@ -89,13 +113,15 @@ function draw() {
 async function load() {
   try {
     const [rTotals, rNba, rNcaab] = await Promise.all([
-      fetch('totals.json?' + Date.now(), {cache: 'no-store'}),
+      fetch('totals.json?' + Date.now(), {cache: 'no-store'}).catch(() => null),
       fetch('nba_totals_consensus_today.json?' + Date.now(), {cache: 'no-store'}).catch(() => null),
       fetch('ncaab_consensus_today.json?' + Date.now(), {cache: 'no-store'}).catch(() => null)
     ]);
-    if (!rTotals.ok) throw Error();
-    data = await rTotals.json();
-    if (!Array.isArray(data.leagues)) throw Error();
+    if (rTotals && rTotals.ok) {
+      data = await rTotals.json();
+    } else {
+      data = { leagues: [] };
+    }
     if (rNba && rNba.ok) {
       const j = await rNba.json();
       consensusData['NBA'] = j.games || [];
@@ -104,11 +130,10 @@ async function load() {
       const j = await rNcaab.json();
       consensusData['NCAAB'] = j.games || [];
     }
-    $('updated').textContent = data.updated ? 'Refresh attempted ' + new Date(data.updated).toLocaleString() : 'No refresh yet';
-    if (data.updated && Date.now() - Date.parse(data.updated) > 7 * 3600000) $('updated').textContent += ' — STALE';
+    $('updated').textContent = data && data.updated ? 'Refresh attempted ' + new Date(data.updated).toLocaleString() : 'Using live consensus feed';
     draw();
   } catch (e) {
-    $('notice').textContent = 'Totals data unavailable. The first Totals refresh may not have run yet.';
+    $('notice').textContent = 'Totals data unavailable. Check consensus files.';
     $('cards').textContent = '';
   }
 }
