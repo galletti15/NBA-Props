@@ -40,17 +40,21 @@ function lines(q, p) {
   }).join('') + '</table>';
 }
 
-function cleanStr(s) {
-  return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function cleanTokens(s) {
+  const stop = new Set(['university','college','state','st','the','of','at','and','wildcats','bulldogs','tigers','panthers','cougars','eagles','rams','beavers','norse','knights','spartans','wolfpack','leathernecks','shockers','antelopes','aztecs','bobcats','anteaters','toreros','boilermakers','volunteers','cowboys','pioneers','roadrunners','lions','musketeers','flames','bonnies','owls','kangaroos','redhawks','jaguars','ramblers','riverhawks','racers','broncos','highlanders','goldenbears','wolves','commodores','celtics','nets','raptors','thunder','pistons','pacers','bulls','rockets','spurs','clippers','kings','pelicans','hokies','cavaliers','mountaineers','argonauts','colonials','utes','mean','green','razorbacks','bison','redbirds','waves','hornets','greyhounds','dolphins','stags','hawkeyes','cyclones']);
+  return (String(s || '').toLowerCase().match(/[a-z0-9]+/g) || []).filter(t => !stop.has(t));
 }
 
 function matchGame(home, away, list) {
   if (!list || !list.length) return null;
-  const h = cleanStr(home), a = cleanStr(away);
+  const hTokens = cleanTokens(home), aTokens = cleanTokens(away);
   for (const g of list) {
-    const gh = cleanStr(g.home), ga = cleanStr(g.away);
-    if ((h.includes(gh) || gh.includes(h)) && (a.includes(ga) || ga.includes(a))) return g;
-    if ((h.includes(ga) || ga.includes(h)) && (a.includes(gh) || gh.includes(a))) return g;
+    const ghTokens = cleanTokens(g.home), gaTokens = cleanTokens(g.away);
+    const matchStraight = (hTokens.some(t => ghTokens.includes(t)) || ghTokens.some(t => hTokens.includes(t))) &&
+                          (aTokens.some(t => gaTokens.includes(t)) || gaTokens.some(t => aTokens.includes(t)));
+    const matchFlipped =  (hTokens.some(t => gaTokens.includes(t)) || gaTokens.some(t => hTokens.includes(t))) &&
+                          (aTokens.some(t => ghTokens.includes(t)) || gaTokens.some(t => aTokens.includes(t)));
+    if (matchStraight || matchFlipped) return g;
   }
   return null;
 }
@@ -86,8 +90,8 @@ async function load() {
   try {
     const [rTotals, rNba, rNcaab] = await Promise.all([
       fetch('totals.json?' + Date.now(), {cache: 'no-store'}),
-      fetch('../data/nba_totals_consensus_today.json?' + Date.now(), {cache: 'no-store'}).catch(() => null),
-      fetch('../data/ncaab_consensus_today.json?' + Date.now(), {cache: 'no-store'}).catch(() => null)
+      fetch('nba_totals_consensus_today.json?' + Date.now(), {cache: 'no-store'}).catch(() => null),
+      fetch('ncaab_consensus_today.json?' + Date.now(), {cache: 'no-store'}).catch(() => null)
     ]);
     if (!rTotals.ok) throw Error();
     data = await rTotals.json();
