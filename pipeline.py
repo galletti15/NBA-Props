@@ -7,8 +7,19 @@ from espn_data import update_history, norm
 SEASON_START = pd.Timestamp("2026-10-20")
 KEY = os.environ.get("ODDS_API_KEY", "")
 BASE = "https://api.the-odds-api.com/v4/sports/basketball_nba"
-MARKETS = {"player_points":"PTS","player_rebounds":"REB","player_assists":"AST",
-           "player_threes":"FG3M","player_steals":"STL","player_blocks":"BLK"}
+MARKETS = {
+    "player_points": "PTS",
+    "player_rebounds": "REB",
+    "player_assists": "AST",
+    "player_threes": "FG3M",
+    "player_steals": "STL",
+    "player_blocks": "BLK",
+    "player_points_rebounds_assists": "PRA",
+    "player_points_rebounds": "PR",
+    "player_points_assists": "PA",
+    "player_rebounds_assists": "RA",
+    "player_blocks_steals": "ST+BK"
+}
 OUT = "docs/data.json"
 CONSENSUS_FILE = Path("data/nba_consensus_today.csv")
 CONS_TEAM = {"GS":"GSW","NY":"NYK","NO":"NOP","PHO":"PHX","SA":"SAS"}
@@ -44,9 +55,22 @@ def load_consensus():
     with CONSENSUS_FILE.open() as f:
         for r in csv.DictReader(f):
             row = {"team": r["team"]}
-            for s in MARKETS.values():
+            for s in ["PTS", "REB", "AST", "FG3M", "STL", "BLK"]:
                 v = r.get(s.lower())
                 row[s] = float(v) if v not in (None, "") else None
+            # Derive combo projections
+            pts = row.get("PTS")
+            reb = row.get("REB")
+            ast = row.get("AST")
+            stl = row.get("STL")
+            blk = row.get("BLK")
+            if pts is not None and reb is not None and ast is not None:
+                row["PRA"] = round(pts + reb + ast, 2)
+                row["PR"] = round(pts + reb, 2)
+                row["PA"] = round(pts + ast, 2)
+                row["RA"] = round(reb + ast, 2)
+            if stl is not None and blk is not None:
+                row["ST+BK"] = round(stl + blk, 2)
             p_key = norm(r["player"])
             out[p_key] = row
             p_alias = NAME_ALIASES.get(p_key)
@@ -154,6 +178,8 @@ def wavg(x, w): x, w = np.asarray(x, float), np.asarray(w, float); return (x*w).
 
 def project(cur, prev, stat, opp_def, opp_pace, own_pace, b2b, spread, usage_boost):
     """Per-minute rate (Bayesian blend of history, season, last 10) x projected minutes x matchup."""
+    if stat not in cur.columns:
+        return 0.0, 0.05
     cur = cur.sort_values("GAME_DATE"); pri = prev.sort_values("GAME_DATE")
     n = len(cur)
     pw = 0.97 ** np.arange(len(pri))[::-1]
@@ -176,7 +202,7 @@ def project(cur, prev, stat, opp_def, opp_pace, own_pace, b2b, spread, usage_boo
 def p_over(mu, line, var_extra, stat):
     if mu <= 0: return 0.0
     k = math.floor(line)
-    if stat in ("PTS","REB","AST","FG3M"):
+    if stat in ("PTS","REB","AST","FG3M","PRA","PR","PA","RA"):
         var = max(mu*(1.15 + var_extra*mu*0.5), mu*1.05)
         p = mu/var; n = mu*p/(1-p)
         return float(st.nbinom.sf(k, n, p))
@@ -215,7 +241,7 @@ def main():
             b2b = bool(len(c) and (pd.Timestamp(ev["commence_time"]).tz_localize(None) - c.GAME_DATE.max()).days <= 1)
             hs = sp.get(ev["id"], 0.0); spread = hs if team == home else -hs
             mu = float(cr[stat])
-            if len(c) + len(p) >= 15:
+            if stat in ("PTS", "REB", "AST", "FG3M", "STL", "BLK") and len(c) + len(p) >= 15:
                 _, ve = project(c, p, stat, od, op, own, b2b, spread, 0.0)
             else:
                 ve = 0.05
