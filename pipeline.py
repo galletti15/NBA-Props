@@ -48,6 +48,11 @@ class OddsAPIError(RuntimeError):
     """Safe-to-log Odds API failure."""
 
 
+def _fl(x):
+    """Round down to a whole number (epsilon guards float noise such as 6.9999999)."""
+    return None if x is None else float(math.floor(x + 1e-9))
+
+
 def load_consensus():
     if not CONSENSUS_FILE.exists():
         return {}
@@ -57,20 +62,21 @@ def load_consensus():
             row = {"team": r["team"]}
             for s in ["PTS", "REB", "AST", "FG3M", "STL", "BLK"]:
                 v = r.get(s.lower())
-                row[s] = float(v) if v not in (None, "") else None
-            # Derive combo projections
+                # single stats are rounded down first
+                row[s] = _fl(float(v)) if v not in (None, "") else None
+            # Combos are summed from the already rounded-down components
             pts = row.get("PTS")
             reb = row.get("REB")
             ast = row.get("AST")
             stl = row.get("STL")
             blk = row.get("BLK")
             if pts is not None and reb is not None and ast is not None:
-                row["PRA"] = round(pts + reb + ast, 2)
-                row["PR"] = round(pts + reb, 2)
-                row["PA"] = round(pts + ast, 2)
-                row["RA"] = round(reb + ast, 2)
+                row["PRA"] = pts + reb + ast
+                row["PR"] = pts + reb
+                row["PA"] = pts + ast
+                row["RA"] = reb + ast
             if stl is not None and blk is not None:
-                row["ST+BK"] = round(stl + blk, 2)
+                row["ST+BK"] = stl + blk
             p_key = norm(r["player"])
             out[p_key] = row
             p_alias = NAME_ALIASES.get(p_key)
