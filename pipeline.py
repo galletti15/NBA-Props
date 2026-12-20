@@ -262,7 +262,7 @@ def main():
                 best_under=f"{bu.under:+d} {bu.book}", status=inj.get(k, "").lower() or "healthy",
                 tip=ev["commence_time"], proj_source="consensus"))
         out.sort(key=lambda r: -abs(r["edge"]))
-    msg = "Projections are the average of RotoWire, FantasyPros and SportsLine. Players without a consensus projection are not shown."
+    msg = "Projections are the average of RotoWire, FantasyPros, SportsLine and Dimers. Players without a consensus projection are not shown."
     json.dump({"updated": dt.datetime.utcnow().isoformat()+"Z", "message": msg, "props": out}, open(OUT, "w"))
     print(len(out), "props written")
 
