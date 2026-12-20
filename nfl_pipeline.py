@@ -1,4 +1,4 @@
-"""NFL props: 4-site consensus (RotoWire/FantasyPros/SportsLine/Dimers) projection, historical spread. Rush attempts and touchdowns use RotoWire and FantasyPros only. American odds, one main line per player and market. No injury, weather or matchup adjustments."""
+"""NFL props: 4-site consensus (RotoWire/FantasyPros/SportsLine/Dimers) projection, historical spread. Rush attempts and touchdowns use RotoWire and FantasyPros only. American odds, one main line per player and market. Props without a consensus projection are never shown. No injury, weather or matchup adjustments."""
 import csv, json, os, re, unicodedata
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -129,6 +129,16 @@ def main():
             for (player, market, line), books in main_pairs.items():
                 n = name(player)
                 odds_names.add(n)
+                crow = consensus.get(n)
+                ccol = CONSENSUS_COLS.get(market)
+                try:
+                    has_consensus = bool(crow and ccol and crow.get(ccol) not in (None, '') and float(crow[ccol]) > 0)
+                except ValueError:
+                    has_consensus = False
+                if not has_consensus:
+                    skipped += 1
+                    skip_reasons[player] = 'no consensus projection'
+                    continue
                 h = groups.get(n)
                 if h is None and n in all_groups:
                     crow0 = consensus.get(n)
@@ -146,15 +156,10 @@ def main():
                 h = h.tail(20)
                 label, col = MARKETS[market]
                 mu, sd = forecast(h,col,season)
-                status = 'Historical baseline (no consensus projection); injury status NOT connected'
-                crow = consensus.get(n)
-                ccol = CONSENSUS_COLS.get(market)
-                if crow and ccol and crow.get(ccol) not in (None, ''):
-                    cval = float(crow[ccol])
-                    if cval > 0:
-                        mu = cval
-                        sd = max(sd, mu*0.25, 1.0)
-                        status = 'Consensus projection (RotoWire, FantasyPros, SportsLine, Dimers); injury status NOT connected'
+                cval = float(crow[ccol])
+                mu = cval
+                sd = max(sd, mu*0.25, 1.0)
+                status = 'Consensus projection (RotoWire, FantasyPros, SportsLine, Dimers); injury status NOT connected'
                 if 'YDS' in label:
                     po = float(norm.sf(line,loc=mu,scale=sd))
                     pu = 1-po
@@ -181,7 +186,7 @@ def main():
     teams = {team_code(x['team']) for x in rows}
     no_lines = sorted(r['player'] for k, r in consensus.items() if k not in odds_names and team_code(r.get('team')) in teams)
     diagnostics = dict(updated=now.isoformat(), skip_reasons=skip_reasons, resolved_duplicates=resolved_duplicates, consensus_players_without_lines=no_lines, odds_player_count=len(odds_names), players_with_props=sorted({r['player'] for r in rows}))
-    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 4-site consensus (RotoWire, FantasyPros, SportsLine, Dimers) where available; rush attempts and touchdowns use RotoWire and FantasyPros only. Spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. American odds. One main line per player and market; alternate lines are excluded. All upcoming games with posted markets.',skipped=skipped)
+    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 4-site consensus (RotoWire, FantasyPros, SportsLine, Dimers) where available; rush attempts and touchdowns use RotoWire and FantasyPros only. Spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. American odds. One main line per player and market; alternate lines are excluded. Players or markets without a consensus projection are not shown. All upcoming games with posted markets.',skipped=skipped)
     write_json('docs/nfl.json', payload)
     write_json('docs/nfl_diagnostics.json', diagnostics)
 
