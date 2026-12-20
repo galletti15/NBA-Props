@@ -1,4 +1,4 @@
-"""NFL props: 3-site consensus (RotoWire/FantasyPros/SportsLine) projection, historical spread. No injury, weather or matchup adjustments."""
+"""NFL props: 4-site consensus (RotoWire/FantasyPros/SportsLine/Dimers) projection, historical spread. Rush attempts and touchdowns use RotoWire and FantasyPros only. American odds, one main line per player and market. No injury, weather or matchup adjustments."""
 import csv, json, os, re, unicodedata
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -26,7 +26,7 @@ CONSENSUS_COLS = {
     'player_reception_yds': 'rec_yds',
     'player_receptions': 'rec',
 }
-CONSENSUS_FILE = Path('data/nfl_consensus_week14.csv')
+CONSENSUS_FILE = Path('data/nfl_consensus_today.csv')
 BASE = 'https://api.the-odds-api.com/v4/sports/americanfootball_nfl'
 
 def name(s):
@@ -36,6 +36,9 @@ def name(s):
 def team_code(t):
     t = str(t).upper()
     return {'JAC': 'JAX', 'LA': 'LAR', 'WSH': 'WAS'}.get(t, t)
+
+def imp(a):
+    return 100/(a+100) if a > 0 else -a/(-a+100)
 
 def pick_player(v, team):
     best = None
@@ -103,7 +106,7 @@ def main():
         all_groups = {k:v for k,v in g.groupby('match_name')}
         groups = {k:v for k,v in all_groups.items() if v.player_id.nunique()==1}
         for event in events:
-            data = request('/events/'+event['id']+'/odds', regions='us', markets=','.join(MARKETS), oddsFormat='decimal')
+            data = request('/events/'+event['id']+'/odds', regions='us', markets=','.join(MARKETS), oddsFormat='american')
             pairs = {}
             for book in data.get('bookmakers',[]):
                 for market in book.get('markets',[]):
@@ -111,9 +114,19 @@ def main():
                         if out.get('name') not in ('Over','Under') or out.get('point') is None:
                             continue
                         key = (out.get('description',''),market['key'],float(out['point']))
-                        sides = pairs.setdefault(key,{}).setdefault(book['key'],{})
+                        sides = pairs.setdefault(key,{}).setdefault(book['key'],{'title':book.get('title',book['key'])})
                         sides[out['name']] = float(out['price'])
+            by_market = {}
             for (player, market, line), books in pairs.items():
+                full = {k:v for k,v in books.items() if 'Over' in v and 'Under' in v}
+                if full:
+                    by_market.setdefault((player, market), []).append((line, full))
+            main_pairs = {}
+            for (player, market), opts in by_market.items():
+                med = float(np.median([o[0] for o in opts]))
+                line, books = max(opts, key=lambda o: (len(o[1]), -abs(o[0]-med), -o[0]))
+                main_pairs[(player, market, line)] = books
+            for (player, market, line), books in main_pairs.items():
                 n = name(player)
                 odds_names.add(n)
                 h = groups.get(n)
@@ -141,7 +154,7 @@ def main():
                     if cval > 0:
                         mu = cval
                         sd = max(sd, mu*0.25, 1.0)
-                        status = 'Consensus projection (RotoWire, FantasyPros, SportsLine); injury status NOT connected'
+                        status = 'Consensus projection (RotoWire, FantasyPros, SportsLine, Dimers); injury status NOT connected'
                 if 'YDS' in label:
                     po = float(norm.sf(line,loc=mu,scale=sd))
                     pu = 1-po
@@ -153,21 +166,22 @@ def main():
                 po /= po+pu
                 fair = []
                 for b in books.values():
-                    if b.get('Over',0)>1 and b.get('Under',0)>1:
-                        a,c = 1/b['Over'],1/b['Under']
-                        fair.append(a/(a+c))
+                    a,c = imp(b['Over']),imp(b['Under'])
+                    fair.append(a/(a+c))
                 if not fair:
                     continue
                 mp = float(np.mean(fair))
                 edge = po-mp
-                over = max((b['Over'] for b in books.values() if 'Over' in b),default=None)
-                under = max((b['Under'] for b in books.values() if 'Under' in b),default=None)
+                bo = max(books.values(), key=lambda b: b['Over'])
+                bu = max(books.values(), key=lambda b: b['Under'])
+                over = f"{int(round(bo['Over'])):+d} {bo['title']}"
+                under = f"{int(round(bu['Under'])):+d} {bu['title']}"
                 rows.append(dict(player=player,team=str(h.iloc[-1].recent_team),opp=event['away_team']+' at '+event['home_team'],market=label,line=line,proj=round(mu,1),p_over=po,mkt_p_over=mp,edge=edge,pick='OVER' if edge>=0 else 'UNDER',best_over=over,best_under=under,status=status,sample=len(h),start=event['commence_time']))
     rows.sort(key=lambda r:abs(r['edge']),reverse=True)
     teams = {team_code(x['team']) for x in rows}
     no_lines = sorted(r['player'] for k, r in consensus.items() if k not in odds_names and team_code(r.get('team')) in teams)
     diagnostics = dict(updated=now.isoformat(), skip_reasons=skip_reasons, resolved_duplicates=resolved_duplicates, consensus_players_without_lines=no_lines, odds_player_count=len(odds_names), players_with_props=sorted({r['player'] for r in rows}))
-    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 3-site consensus (RotoWire, FantasyPros, SportsLine) where available; spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. Decimal odds. All upcoming games with posted markets.',skipped=skipped)
+    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 4-site consensus (RotoWire, FantasyPros, SportsLine, Dimers) where available; rush attempts and touchdowns use RotoWire and FantasyPros only. Spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. American odds. One main line per player and market; alternate lines are excluded. All upcoming games with posted markets.',skipped=skipped)
     write_json('docs/nfl.json', payload)
     write_json('docs/nfl_diagnostics.json', diagnostics)
 
