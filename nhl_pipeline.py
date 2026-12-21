@@ -48,6 +48,7 @@ def request(path, **params):
 
 STATS = 'https://api.nhle.com/stats/rest/en'
 SHRINK_SHOTS = 600.0
+MIN_GOALIE_GP = 10
 
 def season_id(now):
     y = now.year if now.month >= 9 else now.year-1
@@ -70,7 +71,8 @@ def load_model(now):
     lg = tot_sv/tot_sa if tot_sa else 0.0
     for x in rows:
         sa, sv = float(x.get('shotsAgainst') or 0), float(x.get('saves') or 0)
-        goalies.setdefault(name(x.get('goalieFullName', '')), []).append((sv, sa, str(x.get('teamAbbrevs', ''))))
+        gp = float(x.get('gamesPlayed') or 0)
+        goalies.setdefault(name(x.get('goalieFullName', '')), []).append((sv, sa, str(x.get('teamAbbrevs', '')), gp))
     if len(teams) < 28 or not 0.85 < lg < 0.95:
         raise RuntimeError('NHL stats API data failed sanity checks')
     return teams, goalies, lg
@@ -82,9 +84,12 @@ def model_saves(player, team, opp, model):
     cands = [g for g in goalies[name(player)] if team in g[2].split(',')]
     if not cands:
         return None
-    sv, sa, _ = cands[0]
+    sv, sa, _, gp = cands[0]
     shots = (teams[opp][0] + teams[team][1]) / 2
-    pct = (sv + SHRINK_SHOTS*lg) / (sa + SHRINK_SHOTS)
+    if gp >= MIN_GOALIE_GP and sa > 0:
+        pct = sv / sa
+    else:
+        pct = (sv + SHRINK_SHOTS*lg) / (sa + SHRINK_SHOTS)
     return shots*pct
 
 def probs(mu, disp, line):
