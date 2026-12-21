@@ -1,0 +1,27 @@
+name: record
+on:
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: Rebuild picks from git history since Dec 10
+        type: boolean
+        default: false
+permissions: {contents: write}
+concurrency: refresh
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python record.py ${{ inputs.backfill && '--backfill' || '' }}
+      - run: |
+          git config user.name bot; git config user.email bot@x
+          git add data/ docs/record.json
+          git commit -m "record update" || exit 0
+          git pull --rebase
+          git push
