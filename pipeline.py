@@ -1,5 +1,5 @@
 """NBA prop projection pipeline. Run: python pipeline.py  (needs ODDS_API_KEY env)"""
-import os, csv, json, math, datetime as dt, requests, numpy as np, pandas as pd
+import os, csv, json, math, difflib, datetime as dt, requests, numpy as np, pandas as pd
 from pathlib import Path
 from scipy import stats as st
 from espn_data import update_history, norm
@@ -21,6 +21,8 @@ MARKETS = {
     "player_blocks_steals": "ST+BK"
 }
 OUT = "docs/data.json"
+DIAG = "docs/nba_diagnostics.json"
+SEEN = {}
 CONSENSUS_FILE = Path("data/nba_consensus_today.csv")
 CONS_TEAM = {"GS":"GSW","NY":"NYK","NO":"NOP","PHO":"PHX","SA":"SAS"}
 HDR = {"User-Agent": "Mozilla/5.0"}
@@ -59,7 +61,7 @@ def load_consensus():
     out = {}
     with CONSENSUS_FILE.open() as f:
         for r in csv.DictReader(f):
-            row = {"team": r["team"]}
+            row = {"team": r["team"], "name": r["player"]}
             for s in ["PTS", "REB", "AST", "FG3M", "STL", "BLK"]:
                 v = r.get(s.lower())
                 # single stats are rounded down first
@@ -173,7 +175,10 @@ def props(ev):
             for o in m["outcomes"]:
                 by.setdefault((o["description"], o["point"]), {})[o["name"]] = o["price"]
             for (p, line), s in by.items():
-                if "Over" in s and "Under" in s:
+                two = "Over" in s and "Under" in s
+                rec = SEEN.setdefault(norm(p), {"name": p, "two": set(), "one": set()})
+                rec["two" if two else "one"].add(m["key"])
+                if two:
                     rows.append(dict(player=p, market=m["key"], line=line, book=b["title"],
                                      over=s["Over"], under=s["Under"], game=ev))
     return rows
@@ -214,6 +219,51 @@ def p_over(mu, line, var_extra, stat):
         return float(st.nbinom.sf(k, n, p))
     return float(st.poisson.sf(k, mu))
 
+def write_diagnostics(cons, out, inj, events):
+    """Explain why consensus players have no card, and list odds players with no consensus match."""
+    teams_today = {TEAM_ABBR.get(e["home_team"]) for e in events} | {TEAM_ABBR.get(e["away_team"]) for e in events}
+    shown = {norm(r["player"]) for r in out}
+    rows, seen_names = [], set()
+    for row in cons.values():
+        name = row.get("name")
+        if not name or name in seen_names:
+            continue
+        seen_names.add(name)
+        k = norm(name)
+        if k in shown or NAME_ALIASES.get(k) in shown:
+            continue
+        team = CONS_TEAM.get(row["team"], row["team"])
+        rec = SEEN.get(k) or SEEN.get(NAME_ALIASES.get(k, k))
+        if team not in teams_today:
+            reason = "team has no game in the next 30 hours"
+        elif rec is None:
+            reason = "no prop lines for this player in the Odds API (US sportsbooks)"
+        elif not rec["two"]:
+            reason = "only one-sided lines posted (over or under missing)"
+        elif play_prob(inj, name) == 0:
+            reason = "ESPN injury status: out"
+        else:
+            reason = "posted markets not covered by the consensus stats"
+        rows.append(dict(player=name, team=team, reason=reason,
+                         markets_seen=sorted(rec["two"] | rec["one"]) if rec else []))
+    cons_names = {k: v.get("name") for k, v in cons.items()}
+    unmatched = []
+    for k, rec in SEEN.items():
+        if k in cons:
+            continue
+        near = difflib.get_close_matches(k, list(cons), n=1, cutoff=0.8)
+        unmatched.append(dict(player=rec["name"], markets=sorted(rec["two"] | rec["one"]),
+                              closest_consensus_name=cons_names.get(near[0]) if near else None))
+    unmatched.sort(key=lambda r: (r["closest_consensus_name"] is None, r["player"]))
+    payload = dict(updated=dt.datetime.utcnow().isoformat()+"Z", consensus_players=len(seen_names),
+                   players_with_props=len(shown), odds_players_seen=len(SEEN),
+                   consensus_players_without_cards=sorted(rows, key=lambda r: (r["reason"], r["player"])),
+                   odds_players_without_consensus=unmatched)
+    Path(DIAG).parent.mkdir(exist_ok=True)
+    tmp = Path(DIAG).with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload))
+    tmp.replace(DIAG)
+
 def main():
     hist = update_history()
     cur = hist[hist.GAME_DATE >= SEASON_START]; prev = hist[hist.GAME_DATE < SEASON_START]
@@ -223,7 +273,8 @@ def main():
     print("consensus players", len(cons))
     inj = injuries(); sp = spreads()
     rows = []
-    for ev in odds_events():
+    events = odds_events()
+    for ev in events:
         try:
             rows += props(ev)
         except OddsAPIError:
@@ -265,5 +316,9 @@ def main():
     msg = "Projections are the average of RotoWire, FantasyPros, SportsLine and Dimers. Players without a consensus projection are not shown."
     json.dump({"updated": dt.datetime.utcnow().isoformat()+"Z", "message": msg, "props": out}, open(OUT, "w"))
     print(len(out), "props written")
+    try:
+        write_diagnostics(cons, out, inj, events)
+    except Exception as exc:
+        print("diagnostics skipped:", type(exc).__name__)
 
 if __name__ == "__main__": main()

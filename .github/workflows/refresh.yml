@@ -17,6 +17,7 @@ jobs:
       - run: |
           git config user.name bot; git config user.email bot@x
           git add docs/data.json data/
+          git add docs/nba_diagnostics.json || true
           git commit -m "update" || exit 0
           git pull --rebase
           git push
