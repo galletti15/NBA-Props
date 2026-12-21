@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       backfill:
-        description: Rebuild picks from git history since Dec 10
+        description: Rebuild picks from git history (NBA since Dec 10, NFL since Dec 9)
         type: boolean
         default: false
 permissions: {contents: write}
@@ -17,7 +17,7 @@ jobs:
         with: {fetch-depth: 0}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt -r requirements-nfl.txt
       - run: python record.py ${{ inputs.backfill && '--backfill' || '' }}
       - run: |
           git config user.name bot; git config user.email bot@x
