@@ -35,7 +35,8 @@ NAME_ALIASES = {
     "dominick barlow": "dom barlow",
     "ronald holland": "ron holland",
     "ronald holland ii": "ron holland",
-    "elijah harkless": "ej harkless"
+    "elijah harkless": "ej harkless",
+    "herbert jones": "herb jones"
 }
 TEAM_ABBR = {"Atlanta Hawks":"ATL","Boston Celtics":"BOS","Brooklyn Nets":"BKN","Charlotte Hornets":"CHA",
  "Chicago Bulls":"CHI","Cleveland Cavaliers":"CLE","Dallas Mavericks":"DAL","Denver Nuggets":"DEN",
