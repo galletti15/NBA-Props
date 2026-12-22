@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OVER pick record</title>
+<title>Picks & Totals Record</title>
 <style>
 body{font:15px system-ui,sans-serif;margin:0;padding:16px;background:#0f1115;color:#e6e6e6}
 h1{font-size:20px;margin:0 0 4px}
@@ -17,11 +17,12 @@ th:first-child,td:first-child{text-align:left}
 th{cursor:pointer;color:#8b93a1;user-select:none}
 </style></head><body>
 <a class="back" href="index.html">← Back to props</a>
-<h1>OVER pick record</h1>
+<h1>Picks & Totals Record</h1>
 <div class="sub" id="upd">Loading...</div>
 <div class="cards" id="cards"></div>
 <label>Show <select id="typ"><option value="all">All</option><option value="props">Player props</option><option value="totals">Totals</option></select></label>
-<label>Group by <select id="grp"><option value="all">Overall</option><option value="sport">Sport</option><option value="market">Prop</option><option value="player">Player / team</option></select></label>
+<label id="sideLbl">Side <select id="side"><option value="all">All (Overs & Unders)</option><option value="OVER">Overs only</option><option value="UNDER">Unders only</option></select></label>
+<label>Group by <select id="grp"><option value="all">Overall</option><option value="sport">Sport</option><option value="pick">Side (Over / Under)</option><option value="market">Market</option><option value="player">Player / team</option></select></label>
 <label id="edgeLbl">Min edge % (props) <input id="edge" type="number" value="0" step="0.5" style="width:70px"></label>
 <label id="propDiffLbl">Prop diff <select id="propDiff"><option value="0">All</option><option value="0.5">&ge; 0.5</option><option value="1.0">&ge; 1.0</option><option value="1.5">&ge; 1.5</option><option value="2.0">&ge; 2.0</option><option value="2.5">&ge; 2.5</option><option value="3.0">&ge; 3.0</option><option value="3.5">&ge; 3.5</option><option value="10">&ge; 10</option><option value="15">&ge; 15</option><option value="20">&ge; 20</option><option value="25">&ge; 25</option><option value="30">&ge; 30</option><option value="35">&ge; 35</option><option value="40">&ge; 40</option></select></label>
 <label id="diffLbl">Min diff pts (totals) <input id="diff" type="number" value="0" step="0.5" style="width:70px"></label>
@@ -31,7 +32,7 @@ const $=s=>document.querySelector(s);
 let D=[],sk='picks',asc=false;
 const TOT=['GAME TOTAL','TEAM TOTAL'];
 const COLS=[['name','Group'],['w','W'],['l','L'],['p','Push'],['pct','Win %'],['picks','Graded'],['pend','Pending']];
-function agg(rows,fn){const m={};for(const r of rows){const k=fn?fn(r):'All OVER picks';const a=m[k]??={name:k,w:0,l:0,p:0,pend:0};
+function agg(rows,fn){const m={};for(const r of rows){const k=fn?fn(r):'All picks';const a=m[k]??={name:k,w:0,l:0,p:0,pend:0};
 if(r.result==='W')a.w++;else if(r.result==='L')a.l++;else if(r.result==='P')a.p++;else if(!r.result)a.pend++;}
 return Object.values(m).map(a=>({...a,picks:a.w+a.l+a.p,pct:a.w+a.l?a.w/(a.w+a.l):null}));}
 function render(){
@@ -39,6 +40,7 @@ const minEdge=parseFloat($('#edge').value)||0;
 const minDiff=parseFloat($('#diff').value)||0;
 const pDiff=parseFloat($('#propDiff').value)||0;
 const typ=$('#typ').value;
+const side=$('#side').value;
 $('#edgeLbl').style.display=typ==='totals'?'none':'inline-block';
 $('#propDiffLbl').style.display=typ==='totals'?'none':'inline-block';
 $('#diffLbl').style.display=typ==='props'?'none':'inline-block';
@@ -46,20 +48,22 @@ const rows=D.filter(r=>{
   const isTot=TOT.includes(r.market);
   if(typ==='props'&&isTot)return false;
   if(typ==='totals'&&!isTot)return false;
+  const p=r.pick||'OVER';
+  if(side!=='all'&&p!==side)return false;
   if(isTot){
-    const d=r.proj!=null&&r.line!=null?(r.proj-r.line):0;
+    const d=r.proj!=null&&r.line!=null?Math.abs(r.proj-r.line):0;
     if(d<minDiff)return false;
   }else{
     if(r.edge!=null&&(r.edge*100)<minEdge)return false;
     if(pDiff>0){
-      const gap=r.proj!=null&&r.line!=null?(r.proj-r.line):0;
+      const gap=r.proj!=null&&r.line!=null?Math.abs(r.proj-r.line):0;
       if(gap<pDiff)return false;
     }
   }
   return true;
 });
 const g=$('#grp').value;
-const fn=g==='all'?null:r=>r[g];
+const fn=g==='all'?null:r=>(r[g]||'OVER');
 const all=agg(rows,null)[0]||{w:0,l:0,p:0,pend:0,picks:0,pct:null};
 $('#cards').innerHTML=`<div class="card"><b>${all.w}-${all.l}-${all.p}</b>Record (W-L-P)</div><div class="card"><b>${all.pct==null?'-':(all.pct*100).toFixed(1)+'%'}</b>Win % (pushes excluded)</div><div class="card"><b>${all.pend}</b>Pending</div>`;
 let out=agg(rows,fn);
@@ -68,6 +72,6 @@ $('#head').innerHTML=COLS.map(c=>`<th data-k="${c[0]}">${c[1]}${sk===c[0]?(asc?'
 $('#body').innerHTML=out.map(a=>`<tr><td>${a.name}</td><td>${a.w}</td><td>${a.l}</td><td>${a.p}</td><td>${a.pct==null?'-':(a.pct*100).toFixed(1)+'%'}</td><td>${a.picks}</td><td>${a.pend}</td></tr>`).join('');
 document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;asc=sk===k?!asc:k==='name';sk=k;render();});
 }
-$('#grp').onchange=render;$('#typ').onchange=render;$('#edge').oninput=render;$('#diff').oninput=render;$('#propDiff').onchange=render;
-fetch('record.json?'+Date.now()).then(r=>r.json()).then(j=>{D=j.picks;$('#upd').textContent='Updated '+j.updated+' | OVER picks since '+j.since+' | consensus projections only';render();}).catch(()=>{$('#upd').textContent='record.json not found yet. Run the record workflow.';});
+$('#grp').onchange=render;$('#typ').onchange=render;$('#side').onchange=render;$('#edge').oninput=render;$('#diff').oninput=render;$('#propDiff').onchange=render;
+fetch('record.json?'+Date.now()).then(r=>r.json()).then(j=>{D=j.picks;$('#upd').textContent='Updated '+j.updated+' | Picks since '+j.since+' | consensus projections only';render();}).catch(()=>{$('#upd').textContent='record.json not found yet. Run the record workflow.';});
 </script></body></html>

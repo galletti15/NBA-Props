@@ -1,4 +1,4 @@
-"""OVER-pick record tracker: NBA/NFL props plus NBA/NFL/NCAAB totals. Run: python record.py [--backfill]"""
+"""Record tracker: NBA/NFL props plus NBA/NFL/NCAAB totals (Overs & Unders). Run: python record.py [--backfill]"""
 import sys, json, re, statistics, subprocess, unicodedata
 from pathlib import Path
 import pandas as pd
@@ -15,7 +15,7 @@ TOTALS_START = {'NBA': '2026-12-11T10:20:00Z', 'NFL': '2026-12-11T10:25:00Z', 'N
 ROUTES = {'NBA': 'basketball/nba', 'NFL': 'football/nfl', 'NCAAB': 'basketball/mens-college-basketball'}
 TOT = ('GAME TOTAL', 'TEAM TOTAL')
 BOOKS = ['betmgm', 'fanduel', 'draftkings', 'caesars', 'williamhill', 'novig', 'thescore', 'espnbet', 'fanatics']
-COLS = ['sport', 'date', 'player', 'team', 'opp', 'market', 'line', 'proj', 'edge', 'tip', 'actual', 'result']
+COLS = ['sport', 'date', 'player', 'team', 'opp', 'market', 'pick', 'line', 'proj', 'edge', 'tip', 'actual', 'result']
 PARTS = {'PRA': ('PTS', 'REB', 'AST'), 'PR': ('PTS', 'REB'), 'PA': ('PTS', 'AST'), 'RA': ('REB', 'AST'), 'ST+BK': ('STL', 'BLK')}
 NFL_COLS = {'PASS YDS': 'passing_yards', 'PASS ATT': 'attempts', 'PASS CMP': 'completions', 'PASS TD': 'passing_tds', 'INT': 'passing_interceptions', 'RUSH YDS': 'rushing_yards', 'RUSH ATT': 'carries', 'REC YDS': 'receiving_yards', 'REC': 'receptions'}
 
@@ -24,7 +24,7 @@ def utc(x):
     return t.tz_localize('UTC') if t.tzinfo is None else t.tz_convert('UTC')
 
 def key(r):
-    return (r['sport'], r['player'], r['market'], r['tip'])
+    return (r['sport'], r['player'], r['market'], r.get('pick', 'OVER'), r['tip'])
 
 def nname(s):
     s = unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower()
@@ -38,6 +38,8 @@ def load_log():
     if not LOG.exists():
         return {}
     df = pd.read_csv(LOG).astype(object)
+    if 'pick' not in df.columns:
+        df['pick'] = 'OVER'
     df = df.where(df.notna(), None)
     return {key(r): r for r in df.to_dict('records')}
 
@@ -54,7 +56,7 @@ def add_picks(rows, payload, as_of, sport):
         if as_of >= tip:
             continue
         row = dict(sport=sport, date=tip.tz_convert('America/New_York').strftime('%Y-%m-%d'), player=r['player'],
-                   team=r['team'], opp=r['opp'], market=r['market'], line=r['line'], proj=r['proj'], edge=r['edge'],
+                   team=r['team'], opp=r['opp'], market=r['market'], pick='OVER', line=r['line'], proj=r['proj'], edge=r['edge'],
                    tip=tip.isoformat(), actual=None, result=None)
         old = rows.get(key(row))
         if old and old.get('result'):
@@ -87,10 +89,11 @@ def add_totals(rows, payload, as_of):
                 items.append(('TEAM TOTAL', home, home, away, line_of(g.get('home_quotes')), p.get('home')))
                 items.append(('TEAM TOTAL', away, away, home, line_of(g.get('away_quotes')), p.get('away')))
             for market, name, team, opp, line, proj in items:
-                if line is None or proj is None or proj <= line:
+                if line is None or proj is None or abs(proj - line) < 1e-9:
                     continue
+                side = 'OVER' if proj > line else 'UNDER'
                 row = dict(sport=label, date=tip.tz_convert('America/New_York').strftime('%Y-%m-%d'), player=name,
-                           team=team, opp=opp, market=market, line=line, proj=proj, edge=None,
+                           team=team, opp=opp, market=market, pick=side, line=line, proj=proj, edge=None,
                            tip=tip.isoformat(), actual=None, result=None)
                 old = rows.get(key(row))
                 if old and old.get('result'):
@@ -116,7 +119,11 @@ def backfill(rows, sport, path, since):
 def finish(r, actual):
     r['actual'] = actual
     line = float(r['line'])
-    r['result'] = 'W' if actual > line else ('L' if actual < line else 'P')
+    side = r.get('pick', 'OVER')
+    if side == 'UNDER':
+        r['result'] = 'W' if actual < line else ('L' if actual > line else 'P')
+    else:
+        r['result'] = 'W' if actual > line else ('L' if actual < line else 'P')
 
 def due(rows, sport, now, totals=False):
     return [r for r in rows.values() if r['sport'] == sport and (r['market'] in TOT) == totals
@@ -246,7 +253,7 @@ def grade_totals(rows, now):
                 finish(r, e['aws'])
 
 def save(rows, now):
-    items = sorted(rows.values(), key=lambda r: (r['tip'], r['player'], r['market']))
+    items = sorted(rows.values(), key=lambda r: (r['tip'], r['player'], r['market'], r.get('pick', 'OVER')))
     LOG.parent.mkdir(exist_ok=True)
     pd.DataFrame(items, columns=COLS).to_csv(LOG, index=False)
     clean = [{c: (None if pd.isna(r[c]) else r[c]) for c in COLS} for r in items]
