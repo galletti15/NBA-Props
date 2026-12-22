@@ -1,4 +1,4 @@
-"""Projection from external consensus (PropFinder + SportsLine + DRatings) across sports."""
+"""Projection from external consensus (PropFinder + SportsLine + DRatings, plus Dimers when available) across sports."""
 import json, re, unicodedata
 from pathlib import Path
 
@@ -155,6 +155,7 @@ def add_shadow(result, route, totals, state, now):
     league = result.get('league')
     consensus_games = load_consensus(league)
     matched_consensus = 0
+    max_sources = 3
 
     for g in result.get('games', []):
         home_name = g['home']
@@ -180,7 +181,9 @@ def add_shadow(result, route, totals, state, now):
                     total=tot
                 )
                 src_count = c_entry.get('sources', 3)
-                g['model_status'] = f'Consensus model ({src_count}-source consensus: PropFinder, SportsLine, DRatings)'
+                max_sources = max(max_sources, src_count)
+                site_names = 'PropFinder, SportsLine, DRatings, Dimers' if src_count >= 4 else 'PropFinder, SportsLine, DRatings'
+                g['model_status'] = f'Consensus model ({src_count}-source consensus: {site_names})'
                 g['sample'] = None
                 g.pop('projection_v2', None)
                 matched_consensus += 1
@@ -191,9 +194,9 @@ def add_shadow(result, route, totals, state, now):
             g['projection'] = None
             g['sample'] = None
             g.pop('projection_v2', None)
-            g['model_status'] = 'Projection unavailable (not covered by 3-site consensus)'
+            g['model_status'] = 'Projection unavailable (not covered by site consensus)'
 
     if matched_consensus > 0:
-        result['shadow_status'] = f'{league} projections use 3-source consensus exclusively ({matched_consensus} games matched; unlisted games marked unavailable)'
+        result['shadow_status'] = f'{league} projections use {max_sources}-source consensus exclusively ({matched_consensus} games matched; unlisted games marked unavailable)'
     elif league in ('NCAAB', 'NBA', 'NFL'):
         result['shadow_status'] = f'{league} consensus projections unavailable (waiting for consensus input)'
