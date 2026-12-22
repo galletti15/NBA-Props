@@ -23,7 +23,7 @@ th{cursor:pointer;color:#8b93a1;user-select:none}
 <label>Show <select id="typ"><option value="all">All</option><option value="props">Player props</option><option value="totals">Totals</option></select></label>
 <label>Group by <select id="grp"><option value="all">Overall</option><option value="sport">Sport</option><option value="market">Prop</option><option value="player">Player / team</option></select></label>
 <label id="edgeLbl">Min edge % (props) <input id="edge" type="number" value="0" step="0.5" style="width:70px"></label>
-<label id="propDiffLbl">Prop diff <select id="propDiff"><option value="0">All</option><option value="0.5">&ge; 0.5</option><option value="1.0">&ge; 1.0</option><option value="1.5">&ge; 1.5</option><option value="2.0">&ge; 2.0</option><option value="2.5">&ge; 2.5</option><option value="3.0">&ge; 3.0</option><option value="3.5">&ge; 3.5</option><option value="3.51">&gt; 3.5</option></select></label>
+<label id="propDiffLbl">Prop diff <select id="propDiff"><option value="0">All</option><option value="0.5">&ge; 0.5</option><option value="1.0">&ge; 1.0</option><option value="1.5">&ge; 1.5</option><option value="2.0">&ge; 2.0</option><option value="2.5">&ge; 2.5</option><option value="3.0">&ge; 3.0</option><option value="3.5">&ge; 3.5</option><option value="10">&ge; 10</option><option value="15">&ge; 15</option><option value="20">&ge; 20</option><option value="25">&ge; 25</option><option value="30">&ge; 30</option><option value="35">&ge; 35</option><option value="40">&ge; 40</option></select></label>
 <label id="diffLbl">Min diff pts (totals) <input id="diff" type="number" value="0" step="0.5" style="width:70px"></label>
 <table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table>
 <script>
@@ -53,7 +53,7 @@ const rows=D.filter(r=>{
     if(r.edge!=null&&(r.edge*100)<minEdge)return false;
     if(pDiff>0){
       const gap=r.proj!=null&&r.line!=null?(r.proj-r.line):0;
-      if(pDiff>3.5?gap<=3.5:gap<pDiff)return false;
+      if(gap<pDiff)return false;
     }
   }
   return true;
