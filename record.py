@@ -1,13 +1,20 @@
-"""OVER-pick record tracker (NBA, NFL). Run: python record.py [--backfill]"""
-import sys, json, re, subprocess, unicodedata
+"""OVER-pick record tracker: NBA/NFL props plus NBA/NFL/NCAAB totals. Run: python record.py [--backfill]"""
+import sys, json, re, statistics, subprocess, unicodedata
 from pathlib import Path
 import pandas as pd
+import requests
 from espn_data import update_history, norm
 from pipeline import NAME_ALIASES
+import ncaab_shadow
 
 LOG = Path('data/pick_log.csv')
 OUT = Path('docs/record.json')
 SOURCES = {'NBA': ('docs/data.json', '2026-12-10T00:00:00Z'), 'NFL': ('docs/nfl.json', '2026-12-09T23:57:00Z')}
+TOTALS_PATH = 'docs/totals.json'
+TOTALS_START = {'NBA': '2026-12-11T10:20:00Z', 'NFL': '2026-12-11T10:25:00Z', 'NCAAB': '2026-12-09T17:25:00Z'}
+ROUTES = {'NBA': 'basketball/nba', 'NFL': 'football/nfl', 'NCAAB': 'basketball/mens-college-basketball'}
+TOT = ('GAME TOTAL', 'TEAM TOTAL')
+BOOKS = ['betmgm', 'fanduel', 'draftkings', 'caesars', 'williamhill', 'novig', 'thescore', 'espnbet', 'fanatics']
 COLS = ['sport', 'date', 'player', 'team', 'opp', 'market', 'line', 'proj', 'edge', 'tip', 'actual', 'result']
 PARTS = {'PRA': ('PTS', 'REB', 'AST'), 'PR': ('PTS', 'REB'), 'PA': ('PTS', 'AST'), 'RA': ('REB', 'AST'), 'ST+BK': ('STL', 'BLK')}
 NFL_COLS = {'PASS YDS': 'passing_yards', 'PASS ATT': 'attempts', 'PASS CMP': 'completions', 'PASS TD': 'passing_tds', 'INT': 'passing_interceptions', 'RUSH YDS': 'rushing_yards', 'RUSH ATT': 'carries', 'REC YDS': 'receiving_yards', 'REC': 'receptions'}
@@ -54,6 +61,42 @@ def add_picks(rows, payload, as_of, sport):
             continue
         rows[key(row)] = row
 
+def allowed(book):
+    b = re.sub(r'[^a-z0-9]', '', str(book or '').lower())
+    return any(a in b for a in BOOKS)
+
+def line_of(quotes):
+    ls = [float(q['line']) for q in (quotes or []) if allowed(q.get('book')) and q.get('line') is not None]
+    return float(statistics.median(ls)) if ls else None
+
+def add_totals(rows, payload, as_of):
+    for lg in payload.get('leagues', []):
+        label = lg.get('league')
+        if label not in TOTALS_START or as_of < utc(TOTALS_START[label]):
+            continue
+        for g in lg.get('games', []):
+            p = g.get('projection')
+            if not p or not str(g.get('model_status', '')).startswith('Consensus') or not g.get('start'):
+                continue
+            tip = utc(g['start'])
+            if as_of >= tip:
+                continue
+            home, away = g['home'], g['away']
+            items = [('GAME TOTAL', away + ' at ' + home, home, away, line_of(g.get('game_quotes')), p.get('total'))]
+            if p.get('home') is not None and p.get('away') is not None and abs(p['home'] - p['away']) > 1e-9:
+                items.append(('TEAM TOTAL', home, home, away, line_of(g.get('home_quotes')), p.get('home')))
+                items.append(('TEAM TOTAL', away, away, home, line_of(g.get('away_quotes')), p.get('away')))
+            for market, name, team, opp, line, proj in items:
+                if line is None or proj is None or proj <= line:
+                    continue
+                row = dict(sport=label, date=tip.tz_convert('America/New_York').strftime('%Y-%m-%d'), player=name,
+                           team=team, opp=opp, market=market, line=line, proj=proj, edge=None,
+                           tip=tip.isoformat(), actual=None, result=None)
+                old = rows.get(key(row))
+                if old and old.get('result'):
+                    continue
+                rows[key(row)] = row
+
 def backfill(rows, sport, path, since):
     out = subprocess.check_output(['git', 'log', '--reverse', '--since=' + since, '--format=%H %cI', '--', path], text=True)
     n = 0
@@ -63,12 +106,24 @@ def backfill(rows, sport, path, since):
             payload = json.loads(subprocess.check_output(['git', 'show', sha + ':' + path]))
         except Exception:
             continue
-        add_picks(rows, payload, utc(ts), sport)
+        if sport == 'TOTALS':
+            add_totals(rows, payload, utc(ts))
+        else:
+            add_picks(rows, payload, utc(ts), sport)
         n += 1
     print(sport, 'snapshots read', n)
 
+def finish(r, actual):
+    r['actual'] = actual
+    line = float(r['line'])
+    r['result'] = 'W' if actual > line else ('L' if actual < line else 'P')
+
+def due(rows, sport, now, totals=False):
+    return [r for r in rows.values() if r['sport'] == sport and (r['market'] in TOT) == totals
+            and not r.get('result') and now >= utc(r['tip']) + pd.Timedelta(hours=4)]
+
 def grade_nba(rows, now):
-    todo = [r for r in rows.values() if r['sport'] == 'NBA' and not r.get('result') and now >= utc(r['tip']) + pd.Timedelta(hours=4)]
+    todo = due(rows, 'NBA', now)
     hist = update_history()
     if not todo:
         return
@@ -90,13 +145,8 @@ def grade_nba(rows, now):
         row = p.iloc[0]
         finish(r, float(sum(row[c] for c in PARTS.get(r['market'], (r['market'],)))))
 
-def finish(r, actual):
-    r['actual'] = actual
-    line = float(r['line'])
-    r['result'] = 'W' if actual > line else ('L' if actual < line else 'P')
-
 def grade_nfl(rows, now):
-    todo = [r for r in rows.values() if r['sport'] == 'NFL' and not r.get('result') and now >= utc(r['tip']) + pd.Timedelta(hours=4)]
+    todo = due(rows, 'NFL', now)
     if not todo:
         return
     try:
@@ -132,12 +182,75 @@ def grade_nfl(rows, now):
         v = p.iloc[0][col]
         finish(r, 0.0 if pd.isna(v) else float(v))
 
+def tkey(s):
+    s = unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower()
+    s = re.sub(r'[^a-z0-9]', '', s)
+    return {'laclippers': 'losangelesclippers'}.get(s, s)
+
+def scoreboard(sport, d):
+    params = {'dates': d, 'limit': 400}
+    if sport == 'NCAAB':
+        params['groups'] = 50
+    try:
+        j = requests.get('https://site.api.espn.com/apis/site/v2/sports/' + ROUTES[sport] + '/scoreboard', params=params, timeout=25).json()
+    except Exception:
+        return []
+    out = []
+    for ev in j.get('events', []):
+        comp = (ev.get('competitions') or [{}])[0]
+        if not comp.get('status', ev.get('status', {})).get('type', {}).get('completed'):
+            continue
+        h = a = None
+        for c in comp.get('competitors', []):
+            item = (c.get('team', {}).get('displayName', ''), float(c.get('score') or 0))
+            if c.get('homeAway') == 'home':
+                h = item
+            else:
+                a = item
+        if h and a:
+            out.append(dict(home=h[0], hs=h[1], away=a[0], aws=a[1]))
+    return out
+
+def find_event(evs, sport, home, away):
+    for e in evs:
+        if tkey(e['home']) == tkey(home) and tkey(e['away']) == tkey(away):
+            return e
+    if sport == 'NCAAB':
+        c = [e for e in evs if ncaab_shadow.match_single_team(home, e['home']) and ncaab_shadow.match_single_team(away, e['away'])]
+        if len(c) == 1:
+            return c[0]
+    return None
+
+def grade_totals(rows, now):
+    cache = {}
+    for sport in ROUTES:
+        for r in due(rows, sport, now, totals=True):
+            tip = utc(r['tip']).tz_convert('America/New_York')
+            evs = []
+            for off in (0, 1, -1):
+                d = (tip + pd.Timedelta(days=off)).strftime('%Y%m%d')
+                if (sport, d) not in cache:
+                    cache[(sport, d)] = scoreboard(sport, d)
+                evs += cache[(sport, d)]
+            if r['market'] == 'GAME TOTAL':
+                e = find_event(evs, sport, r['team'], r['opp'])
+                if e:
+                    finish(r, e['hs'] + e['aws'])
+                continue
+            e = find_event(evs, sport, r['team'], r['opp'])
+            if e:
+                finish(r, e['hs'])
+                continue
+            e = find_event(evs, sport, r['opp'], r['team'])
+            if e:
+                finish(r, e['aws'])
+
 def save(rows, now):
     items = sorted(rows.values(), key=lambda r: (r['tip'], r['player'], r['market']))
     LOG.parent.mkdir(exist_ok=True)
     pd.DataFrame(items, columns=COLS).to_csv(LOG, index=False)
     clean = [{c: (None if pd.isna(r[c]) else r[c]) for c in COLS} for r in items]
-    since = ', '.join(s + ' ' + v[1][:10] for s, v in SOURCES.items())
+    since = ', '.join(s + ' ' + v[1][:10] for s, v in SOURCES.items()) + ', Totals ' + ', '.join(k + ' ' + v[:10] for k, v in TOTALS_START.items())
     OUT.write_text(json.dumps(dict(updated=now.isoformat(), since=since, picks=clean), allow_nan=False))
     graded = sum(1 for r in items if r['result'] in ('W', 'L', 'P'))
     print('picks', len(items), 'graded', graded)
@@ -151,8 +264,14 @@ def main():
         p = Path(path)
         if p.exists():
             add_picks(rows, json.loads(p.read_text()), now, sport)
+    if '--backfill' in sys.argv:
+        backfill(rows, 'TOTALS', TOTALS_PATH, min(TOTALS_START.values()))
+    tp = Path(TOTALS_PATH)
+    if tp.exists():
+        add_totals(rows, json.loads(tp.read_text()), now)
     grade_nba(rows, now)
     grade_nfl(rows, now)
+    grade_totals(rows, now)
     save(rows, now)
 
 if __name__ == '__main__':
