@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game & Team Totals</title><style>*{box-sizing:border-box}body{margin:0;background:#0f1115;color:#eee;font:16px system-ui}header{position:sticky;top:0;background:#171a21;padding:12px}a{color:#9dc8ff}select,input{width:100%;padding:12px;margin:5px 0;background:#262b36;color:white;border:0;border-radius:8px;font:inherit}.card{background:#1b1f28;margin:10px;padding:14px;border-radius:12px}small{color:#aab4bf}#notice{padding:12px}table{width:100%;font-size:14px;text-align:left}td{padding:5px 2px}p{line-height:1.45}</style></head><body><header><a href="index.html">Back to NBA / NFL player props</a><h3>Game & Team Totals</h3><select id="league" aria-label="League"><option>NBA</option><option>NFL</option><option>NCAAF</option><option>NCAAB</option></select><select id="view" aria-label="Market"><option value="game">Game totals</option><option value="team">Team totals</option></select><input id="search" placeholder="Search team" aria-label="Search team"><small id="updated"></small></header><div id="notice" role="status"></div><div id="cards"></div><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game & Team Totals</title><style>*{box-sizing:border-box}body{margin:0;background:#0f1115;color:#eee;font:16px system-ui}header{position:sticky;top:0;background:#171a21;padding:12px}a{color:#9dc8ff}select,input{width:100%;padding:12px;margin:5px 0;background:#262b36;color:white;border:0;border-radius:8px;font:inherit}.card{background:#1b1f28;margin:10px;padding:14px;border-radius:12px}small{color:#aab4bf}#notice{padding:12px}table{width:100%;font-size:14px;text-align:left}td{padding:5px 2px}p{line-height:1.45}</style></head><body><header><a href="index.html">Back to NBA / NFL player props</a><h3>Game & Team Totals</h3><select id="league" aria-label="League"><option>NBA</option><option>NFL</option><option>NCAAF</option><option>NCAAB</option></select><select id="view" aria-label="Market"><option value="game">Game totals</option><option value="team">Team totals</option></select><select id="diffFilter" aria-label="Difference filter"><option value="0">All differences</option><option value="5">Difference &ge; 5.0 pts</option></select><input id="search" placeholder="Search team" aria-label="Search team"><small id="updated"></small></header><div id="notice" role="status"></div><div id="cards"></div><script>
 const $=id=>document.getElementById(id);let data=null;const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"\'":'&#39;'}[c]));
 
 const ALLOWED_BOOKS = [
@@ -40,6 +40,13 @@ function lines(q, p) {
   }).join('') + '</table>';
 }
 
+function hasDiff(quotes, proj, minDiff) {
+  if (proj == null || minDiff <= 0) return true;
+  const filtered = (quotes || []).filter(x => isAllowedBook(x.book) && x.line != null);
+  if (!filtered.length) return false;
+  return filtered.some(x => Math.abs(proj - x.line) >= minDiff);
+}
+
 function draw() {
   if (!data) return;
   const l = data.leagues.find(x => x.league === $('league').value);
@@ -48,12 +55,27 @@ function draw() {
     return;
   }
   const s = $('search').value.toLowerCase();
+  const minDiff = parseFloat($('diffFilter').value) || 0;
+  const view = $('view').value;
   $('notice').textContent = data.note + ' ' + (l.errors || []).join('; ') + (l.shadow_status ? ' ' + l.shadow_status : '');
-  $('cards').innerHTML = `<div class=\"card\"><small>Showing ${esc(l.games.length)} of ${esc(l.available_games ?? 'unknown')} upcoming games. Filtered to: BetMGM, FanDuel, DraftKings, Caesars, Novig, theScore Bet, Fanatics. Odds: American. Difference = projection minus book line.</small></div>` + l.games.filter(g => (g.home + ' ' + g.away).toLowerCase().includes(s)).map(g => {
+  
+  const filteredGames = l.games.filter(g => {
+    if (!(g.home + ' ' + g.away).toLowerCase().includes(s)) return false;
+    if (minDiff <= 0) return true;
     const p = g.projection;
-    return `<div class=\"card\"><h3>${esc(g.away)} at ${esc(g.home)}</h3><small>${esc(new Date(g.start).toLocaleString())}</small><p>${esc(g.model_status)}${g.sample ? ' · Sample: ' + esc(g.sample.home) + ' home-team games / ' + esc(g.sample.away) + ' away-team games' : ''}</p>${$('view').value === 'game' ? `<p>Projected game total: ${p ? esc(p.total) : 'Unavailable'}</p>${lines(g.game_quotes, p?.total)}` : `<h4>${esc(g.home)}</h4><p>Projected points: ${p ? esc(p.home) : 'Unavailable'}</p>${lines(g.home_quotes, p?.home)}<h4>${esc(g.away)}</h4><p>Projected points: ${p ? esc(p.away) : 'Unavailable'}</p>${lines(g.away_quotes, p?.away)}<small>${esc(g.team_odds_status)}</small>`}</div>`;
+    if (!p) return false;
+    if (view === 'game') {
+      return hasDiff(g.game_quotes, p.total, minDiff);
+    } else {
+      return hasDiff(g.home_quotes, p.home, minDiff) || hasDiff(g.away_quotes, p.away, minDiff);
+    }
+  });
+
+  $('cards').innerHTML = `<div class=\"card\"><small>Showing ${esc(filteredGames.length)} of ${esc(l.available_games ?? l.games.length)} upcoming games. Filtered to: BetMGM, FanDuel, DraftKings, Caesars, Novig, theScore Bet, Fanatics. Odds: American. Difference = projection minus book line.${minDiff > 0 ? ' Filter: Difference &ge; ' + minDiff.toFixed(1) + ' pts.' : ''}</small></div>` + filteredGames.map(g => {
+    const p = g.projection;
+    return `<div class=\"card\"><h3>${esc(g.away)} at ${esc(g.home)}</h3><small>${esc(new Date(g.start).toLocaleString())}</small><p>${esc(g.model_status)}${g.sample ? ' · Sample: ' + esc(g.sample.home) + ' home-team games / ' + esc(g.sample.away) + ' away-team games' : ''}</p>${view === 'game' ? `<p>Projected game total: ${p ? esc(p.total) : 'Unavailable'}</p>${lines(g.game_quotes, p?.total)}` : `<h4>${esc(g.home)}</h4><p>Projected points: ${p ? esc(p.home) : 'Unavailable'}</p>${lines(g.home_quotes, p?.home)}<h4>${esc(g.away)}</h4><p>Projected points: ${p ? esc(p.away) : 'Unavailable'}</p>${lines(g.away_quotes, p?.away)}<small>${esc(g.team_odds_status)}</small>`}</div>`;
   }).join('');
-  if (!l.games.length) $('cards').innerHTML += '<div class=\"card\">No games loaded. Check the message above for feed errors, or wait for upcoming markets.</div>';
+  if (!filteredGames.length) $('cards').innerHTML += '<div class=\"card\">No games match the current filters. Check the message above for feed errors, or lower the difference filter.</div>';
 }
 
 async function load() {
@@ -70,7 +92,7 @@ async function load() {
     $('cards').textContent = '';
   }
 }
-for (const id of ['league', 'view', 'search']) $(id).oninput = draw;
+for (const id of ['league', 'view', 'diffFilter', 'search']) $(id).oninput = draw;
 load();
 setInterval(load, 300000);
 </script></body></html>

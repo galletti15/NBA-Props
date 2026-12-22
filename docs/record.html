@@ -22,7 +22,8 @@ th{cursor:pointer;color:#8b93a1;user-select:none}
 <div class="cards" id="cards"></div>
 <label>Show <select id="typ"><option value="all">All</option><option value="props">Player props</option><option value="totals">Totals</option></select></label>
 <label>Group by <select id="grp"><option value="all">Overall</option><option value="sport">Sport</option><option value="market">Prop</option><option value="player">Player / team</option></select></label>
-<label>Min edge % (player props) <input id="edge" type="number" value="0" step="0.5" style="width:70px"></label>
+<label id="edgeLbl">Min edge % (props) <input id="edge" type="number" value="0" step="0.5" style="width:70px"></label>
+<label id="diffLbl">Min diff pts (totals) <input id="diff" type="number" value="0" step="0.5" style="width:70px"></label>
 <table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table>
 <script>
 const $=s=>document.querySelector(s);
@@ -33,9 +34,23 @@ function agg(rows,fn){const m={};for(const r of rows){const k=fn?fn(r):'All OVER
 if(r.result==='W')a.w++;else if(r.result==='L')a.l++;else if(r.result==='P')a.p++;else if(!r.result)a.pend++;}
 return Object.values(m).map(a=>({...a,picks:a.w+a.l+a.p,pct:a.w+a.l?a.w/(a.w+a.l):null}));}
 function render(){
-const min=parseFloat($('#edge').value)||0;
+const minEdge=parseFloat($('#edge').value)||0;
+const minDiff=parseFloat($('#diff').value)||0;
 const typ=$('#typ').value;
-const rows=D.filter(r=>{const t=TOT.includes(r.market);if(typ==='props'&&t)return false;if(typ==='totals'&&!t)return false;return t||r.edge==null||(r.edge||0)*100>=min;});
+$('#edgeLbl').style.display=typ==='totals'?'none':'inline-block';
+$('#diffLbl').style.display=typ==='props'?'none':'inline-block';
+const rows=D.filter(r=>{
+  const isTot=TOT.includes(r.market);
+  if(typ==='props'&&isTot)return false;
+  if(typ==='totals'&&!isTot)return false;
+  if(isTot){
+    const d=r.proj!=null&&r.line!=null?(r.proj-r.line):0;
+    if(d<minDiff)return false;
+  }else{
+    if(r.edge!=null&&(r.edge*100)<minEdge)return false;
+  }
+  return true;
+});
 const g=$('#grp').value;
 const fn=g==='all'?null:r=>r[g];
 const all=agg(rows,null)[0]||{w:0,l:0,p:0,pend:0,picks:0,pct:null};
@@ -46,6 +61,6 @@ $('#head').innerHTML=COLS.map(c=>`<th data-k="${c[0]}">${c[1]}${sk===c[0]?(asc?'
 $('#body').innerHTML=out.map(a=>`<tr><td>${a.name}</td><td>${a.w}</td><td>${a.l}</td><td>${a.p}</td><td>${a.pct==null?'-':(a.pct*100).toFixed(1)+'%'}</td><td>${a.picks}</td><td>${a.pend}</td></tr>`).join('');
 document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;asc=sk===k?!asc:k==='name';sk=k;render();});
 }
-$('#grp').onchange=render;$('#typ').onchange=render;$('#edge').oninput=render;
+$('#grp').onchange=render;$('#typ').onchange=render;$('#edge').oninput=render;$('#diff').oninput=render;
 fetch('record.json?'+Date.now()).then(r=>r.json()).then(j=>{D=j.picks;$('#upd').textContent='Updated '+j.updated+' | OVER picks since '+j.since+' | consensus projections only';render();}).catch(()=>{$('#upd').textContent='record.json not found yet. Run the record workflow.';});
 </script></body></html>
