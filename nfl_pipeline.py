@@ -1,4 +1,4 @@
-"""NFL props: 4-site consensus (RotoWire/FantasyPros/SportsLine/Dimers) projection, historical spread. Rush attempts and touchdowns use RotoWire and FantasyPros only. American odds, one main line per player and market. Props without a consensus projection are never shown. No injury, weather or matchup adjustments."""
+"""NFL props: 4-site consensus (RotoWire/FantasyPros/SportsLine/Dimers) projection, historical spread. Rush attempts and touchdowns use RotoWire and FantasyPros only. Pass completions use FantasyPros and Dimers; interceptions use FantasyPros and RotoWire. American odds, one main line per player and market. Props without a consensus projection are never shown. No injury, weather or matchup adjustments."""
 import csv, json, os, re, unicodedata
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -21,10 +21,16 @@ MARKETS = {
 CONSENSUS_COLS = {
     'player_pass_yds': 'pass_yds',
     'player_pass_tds': 'pass_td',
+    'player_pass_completions': 'pass_cmp',
+    'player_pass_interceptions': 'pass_int',
     'player_rush_yds': 'rush_yds',
     'player_rush_attempts': 'rush_att',
     'player_reception_yds': 'rec_yds',
     'player_receptions': 'rec',
+}
+TWO_SITE_MARKETS = {
+    'player_pass_completions': 'FantasyPros, Dimers',
+    'player_pass_interceptions': 'FantasyPros, RotoWire',
 }
 CONSENSUS_FILE = Path('data/nfl_consensus_today.csv')
 BASE = 'https://api.the-odds-api.com/v4/sports/americanfootball_nfl'
@@ -160,6 +166,8 @@ def main():
                 mu = cval
                 sd = max(sd, mu*0.25, 1.0)
                 status = 'Consensus projection (RotoWire, FantasyPros, SportsLine, Dimers); injury status NOT connected'
+                if market in TWO_SITE_MARKETS:
+                    status = 'Consensus projection (2 sites: ' + TWO_SITE_MARKETS[market] + '); injury status NOT connected'
                 if 'YDS' in label:
                     po = float(norm.sf(line,loc=mu,scale=sd))
                     pu = 1-po
@@ -186,7 +194,7 @@ def main():
     teams = {team_code(x['team']) for x in rows}
     no_lines = sorted(r['player'] for k, r in consensus.items() if k not in odds_names and team_code(r.get('team')) in teams)
     diagnostics = dict(updated=now.isoformat(), skip_reasons=skip_reasons, resolved_duplicates=resolved_duplicates, consensus_players_without_lines=no_lines, odds_player_count=len(odds_names), players_with_props=sorted({r['player'] for r in rows}))
-    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 4-site consensus (RotoWire, FantasyPros, SportsLine, Dimers) where available; rush attempts and touchdowns use RotoWire and FantasyPros only. Spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. American odds. One main line per player and market; alternate lines are excluded. Players or markets without a consensus projection are not shown. All upcoming games with posted markets.',skipped=skipped)
+    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 4-site consensus (RotoWire, FantasyPros, SportsLine, Dimers) where available; rush attempts and touchdowns use RotoWire and FantasyPros only; pass completions use FantasyPros and Dimers; interceptions use FantasyPros and RotoWire. Pass attempts are not shown (only one site projects them). Spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. American odds. One main line per player and market; alternate lines are excluded. Players or markets without a consensus projection are not shown. All upcoming games with posted markets.',skipped=skipped)
     write_json('docs/nfl.json', payload)
     write_json('docs/nfl_diagnostics.json', diagnostics)
 
