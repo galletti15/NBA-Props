@@ -4150,6 +4150,7 @@ NCAAB,2026-12-22,Miss Valley St Delta Devils at Ohio State Buckeyes,Ohio State B
 NCAAB,2026-12-22,North Carolina Central Eagles,North Carolina Central Eagles,South Carolina Gamecocks,TEAM TOTAL,OVER,54.5,55.1,,2026-12-22T21:00:00+00:00,98.0,W
 NCAAB,2026-12-22,North Carolina Central Eagles at South Carolina Gamecocks,South Carolina Gamecocks,North Carolina Central Eagles,GAME TOTAL,OVER,136.5,138.6,,2026-12-22T21:00:00+00:00,160.0,W
 NCAAB,2026-12-22,Ohio State Buckeyes,Ohio State Buckeyes,Miss Valley St Delta Devils,TEAM TOTAL,OVER,93.5,93.6,,2026-12-22T21:00:00+00:00,74.0,L
+NCAAB,2026-12-22,Ohio State Buckeyes,Ohio State Buckeyes,Miss Valley St Delta Devils,TEAM TOTAL,UNDER,93.5,92.7,,2026-12-22T21:00:00+00:00,74.0,W
 NCAAB,2026-12-22,Ole Miss Rebels,Ole Miss Rebels,Southern Miss Golden Eagles,TEAM TOTAL,OVER,87.5,90.4,,2026-12-22T21:00:00+00:00,85.0,L
 NCAAB,2026-12-22,Presbyterian Blue Hose,Presbyterian Blue Hose,Wake Forest Demon Deacons,TEAM TOTAL,OVER,64.5,66.2,,2026-12-22T21:00:00+00:00,76.0,W
 NCAAB,2026-12-22,Presbyterian Blue Hose at Wake Forest Demon Deacons,Wake Forest Demon Deacons,Presbyterian Blue Hose,GAME TOTAL,OVER,147.5,152.5,,2026-12-22T21:00:00+00:00,170.0,W
@@ -4177,6 +4178,7 @@ NCAAB,2026-12-22,California Golden Bears,California Golden Bears,Northeastern Hu
 NCAAB,2026-12-22,Charlotte 49ers,Charlotte 49ers,North Carolina A&T Aggies,TEAM TOTAL,OVER,79.5,81.6,,2026-12-22T23:00:00+00:00,89.0,W
 NCAAB,2026-12-22,Drexel Dragons,Drexel Dragons,Norfolk St Spartans,TEAM TOTAL,OVER,72.5,76.1,,2026-12-22T23:00:00+00:00,77.0,W
 NCAAB,2026-12-22,Florida St Seminoles,Florida St Seminoles,Bethune-Cookman Wildcats,TEAM TOTAL,UNDER,89.5,88.6,,2026-12-22T23:00:00+00:00,76.0,W
+NCAAB,2026-12-22,Indiana St Sycamores,Indiana St Sycamores,Kansas Jayhawks,TEAM TOTAL,OVER,60.5,60.6,,2026-12-22T23:00:00+00:00,61.0,W
 NCAAB,2026-12-22,Indiana St Sycamores,Indiana St Sycamores,Kansas Jayhawks,TEAM TOTAL,UNDER,60.5,60.1,,2026-12-22T23:00:00+00:00,61.0,L
 NCAAB,2026-12-22,Indiana St Sycamores at Kansas Jayhawks,Kansas Jayhawks,Indiana St Sycamores,GAME TOTAL,UNDER,154.0,149.7,,2026-12-22T23:00:00+00:00,152.0,W
 NCAAB,2026-12-22,Kansas Jayhawks,Kansas Jayhawks,Indiana St Sycamores,TEAM TOTAL,UNDER,93.5,89.7,,2026-12-22T23:00:00+00:00,91.0,W
@@ -4192,11 +4194,13 @@ NCAAB,2026-12-22,Norfolk St Spartans at Drexel Dragons,Drexel Dragons,Norfolk St
 NCAAB,2026-12-22,North Carolina A&T Aggies,North Carolina A&T Aggies,Charlotte 49ers,TEAM TOTAL,UNDER,64.5,63.0,,2026-12-22T23:00:00+00:00,70.0,L
 NCAAB,2026-12-22,North Carolina A&T Aggies at Charlotte 49ers,Charlotte 49ers,North Carolina A&T Aggies,GAME TOTAL,OVER,144.0,144.6,,2026-12-22T23:00:00+00:00,159.0,W
 NCAAB,2026-12-22,Northeastern Huskies,Northeastern Huskies,California Golden Bears,TEAM TOTAL,OVER,68.0,69.2,,2026-12-22T23:00:00+00:00,57.0,L
+NCAAB,2026-12-22,Northeastern Huskies at California Golden Bears,California Golden Bears,Northeastern Huskies,GAME TOTAL,OVER,153.5,153.9,,2026-12-22T23:00:00+00:00,130.0,L
 NCAAB,2026-12-22,Oakland Golden Grizzlies,Oakland Golden Grizzlies,Michigan St Spartans,TEAM TOTAL,OVER,59.5,61.5,,2026-12-22T23:00:00+00:00,57.0,L
 NCAAB,2026-12-22,Oakland Golden Grizzlies at Michigan St Spartans,Michigan St Spartans,Oakland Golden Grizzlies,GAME TOTAL,OVER,145.0,151.7,,2026-12-22T23:00:00+00:00,157.0,W
 NCAAB,2026-12-22,Pennsylvania Quakers,Pennsylvania Quakers,American Eagles,TEAM TOTAL,UNDER,77.5,76.1,,2026-12-22T23:00:00+00:00,73.0,W
 NCAAB,2026-12-22,Rhode Island Rams,Rhode Island Rams,Buffalo Bulls,TEAM TOTAL,OVER,75.5,77.5,,2026-12-22T23:00:00+00:00,67.0,L
 NCAAB,2026-12-22,San Diego St Aztecs,San Diego St Aztecs,LIU Sharks,TEAM TOTAL,OVER,85.5,86.2,,2026-12-22T23:00:00+00:00,86.0,W
+NCAAB,2026-12-22,Western Carolina Catamounts,Western Carolina Catamounts,Wofford Terriers,TEAM TOTAL,OVER,75.5,75.9,,2026-12-22T23:00:00+00:00,84.0,W
 NCAAB,2026-12-22,Western Carolina Catamounts at Wofford Terriers,Wofford Terriers,Western Carolina Catamounts,GAME TOTAL,OVER,151.5,154.9,,2026-12-22T23:00:00+00:00,156.0,W
 NCAAB,2026-12-22,Wofford Terriers,Wofford Terriers,Western Carolina Catamounts,TEAM TOTAL,OVER,75.5,79.4,,2026-12-22T23:00:00+00:00,72.0,L
 NCAAB,2026-12-22,Wyoming Cowboys,Wyoming Cowboys,Loyola Marymount Lions,TEAM TOTAL,OVER,74.5,75.7,,2026-12-22T23:00:00+00:00,67.0,L
@@ -4213,6 +4217,7 @@ NCAAB,2026-12-22,Central Michigan Chippewas at Arkansas Razorbacks,Arkansas Razo
 NCAAB,2026-12-22,Charleston Cougars,Charleston Cougars,South Florida Bulls,TEAM TOTAL,UNDER,85.0,82.4,,2026-12-23T00:00:00+00:00,81.0,W
 NCAAB,2026-12-22,Chattanooga Mocs,Chattanooga Mocs,Samford Bulldogs,TEAM TOTAL,OVER,77.5,80.6,,2026-12-23T00:00:00+00:00,74.0,L
 NCAAB,2026-12-22,Cincinnati Bearcats,Cincinnati Bearcats,Marist Red Foxes,TEAM TOTAL,UNDER,81.5,80.3,,2026-12-23T00:00:00+00:00,73.0,W
+NCAAB,2026-12-22,Drake Bulldogs,Drake Bulldogs,Southern Illinois Salukis,TEAM TOTAL,UNDER,75.5,75.1,,2026-12-23T00:00:00+00:00,79.0,L
 NCAAB,2026-12-22,Elon Phoenix,Elon Phoenix,Radford Highlanders,TEAM TOTAL,OVER,72.5,76.4,,2026-12-23T00:00:00+00:00,73.0,W
 NCAAB,2026-12-22,Elon Phoenix at Radford Highlanders,Radford Highlanders,Elon Phoenix,GAME TOTAL,OVER,143.5,149.1,,2026-12-23T00:00:00+00:00,150.0,W
 NCAAB,2026-12-22,Fresno St Bulldogs,Fresno St Bulldogs,UC Santa Barbara Gauchos,TEAM TOTAL,OVER,69.5,73.3,,2026-12-23T00:00:00+00:00,68.0,L
@@ -4221,6 +4226,7 @@ NCAAB,2026-12-22,Georgia Tech Yellow Jackets,Georgia Tech Yellow Jackets,Longwoo
 NCAAB,2026-12-22,Longwood Lancers,Longwood Lancers,Georgia Tech Yellow Jackets,TEAM TOTAL,UNDER,77.5,74.0,,2026-12-23T00:00:00+00:00,74.0,W
 NCAAB,2026-12-22,Longwood Lancers at Georgia Tech Yellow Jackets,Georgia Tech Yellow Jackets,Longwood Lancers,GAME TOTAL,UNDER,165.5,161.9,,2026-12-23T00:00:00+00:00,158.0,W
 NCAAB,2026-12-22,Marist Red Foxes,Marist Red Foxes,Cincinnati Bearcats,TEAM TOTAL,OVER,51.5,51.9,,2026-12-23T00:00:00+00:00,55.0,W
+NCAAB,2026-12-22,Marist Red Foxes at Cincinnati Bearcats,Cincinnati Bearcats,Marist Red Foxes,GAME TOTAL,OVER,132.5,133.1,,2026-12-23T00:00:00+00:00,128.0,L
 NCAAB,2026-12-22,Marist Red Foxes at Cincinnati Bearcats,Cincinnati Bearcats,Marist Red Foxes,GAME TOTAL,UNDER,132.5,132.1,,2026-12-23T00:00:00+00:00,128.0,W
 NCAAB,2026-12-22,Miami (OH) RedHawks,Miami (OH) RedHawks,Wright St Raiders,TEAM TOTAL,OVER,81.5,83.9,,2026-12-23T00:00:00+00:00,70.0,L
 NCAAB,2026-12-22,Morgan St Bears,Morgan St Bears,VCU Rams,TEAM TOTAL,UNDER,59.5,58.4,,2026-12-23T00:00:00+00:00,71.0,L
@@ -4235,6 +4241,7 @@ NCAAB,2026-12-22,Samford Bulldogs at Chattanooga Mocs,Chattanooga Mocs,Samford B
 NCAAB,2026-12-22,South Florida Bulls,South Florida Bulls,Charleston Cougars,TEAM TOTAL,UNDER,87.5,84.0,,2026-12-23T00:00:00+00:00,86.0,W
 NCAAB,2026-12-22,South Florida Bulls at Charleston Cougars,Charleston Cougars,South Florida Bulls,GAME TOTAL,UNDER,172.5,166.3,,2026-12-23T00:00:00+00:00,167.0,W
 NCAAB,2026-12-22,Southern Illinois Salukis,Southern Illinois Salukis,Drake Bulldogs,TEAM TOTAL,OVER,71.5,71.7,,2026-12-23T00:00:00+00:00,70.0,L
+NCAAB,2026-12-22,Southern Illinois Salukis,Southern Illinois Salukis,Drake Bulldogs,TEAM TOTAL,UNDER,71.5,71.3,,2026-12-23T00:00:00+00:00,70.0,W
 NCAAB,2026-12-22,Southern Illinois Salukis at Drake Bulldogs,Drake Bulldogs,Southern Illinois Salukis,GAME TOTAL,UNDER,147.5,147.4,,2026-12-23T00:00:00+00:00,149.0,L
 NCAAB,2026-12-22,Stonehill Skyhawks,Stonehill Skyhawks,Boston College Eagles,TEAM TOTAL,OVER,54.0,55.1,,2026-12-23T00:00:00+00:00,55.0,W
 NCAAB,2026-12-22,Stonehill Skyhawks at Boston College Eagles,Boston College Eagles,Stonehill Skyhawks,GAME TOTAL,OVER,132.0,133.4,,2026-12-23T00:00:00+00:00,112.0,L
@@ -4247,6 +4254,7 @@ NCAAB,2026-12-22,Wright St Raiders,Wright St Raiders,Miami (OH) RedHawks,TEAM TO
 NCAAB,2026-12-22,Wright St Raiders at Miami (OH) RedHawks,Miami (OH) RedHawks,Wright St Raiders,GAME TOTAL,OVER,159.5,160.8,,2026-12-23T00:00:00+00:00,131.0,L
 NBA,2026-12-22,AJ Dybantsa,WAS,TOR,AST,OVER,2.5,3.0,0.027,2026-12-23T00:10:00+00:00,5.0,W
 NBA,2026-12-22,AJ Dybantsa,WAS,TOR,REB,OVER,6.5,7.0,0.025,2026-12-23T00:10:00+00:00,6.0,L
+NBA,2026-12-22,Alex Sarr,WAS,TOR,PR,OVER,16.5,17.0,0.009,2026-12-23T00:10:00+00:00,17.0,W
 NBA,2026-12-22,Alex Sarr,WAS,TOR,PTS,OVER,10.5,11.0,0.028,2026-12-23T00:10:00+00:00,12.0,W
 NBA,2026-12-22,Alex Sarr,WAS,TOR,REB,OVER,5.5,6.0,0.038,2026-12-23T00:10:00+00:00,5.0,L
 NBA,2026-12-22,Bilal Coulibaly,WAS,TOR,PR,OVER,8.5,10.0,0.114,2026-12-23T00:10:00+00:00,10.0,W
@@ -4254,13 +4262,20 @@ NBA,2026-12-22,Bilal Coulibaly,WAS,TOR,PTS,OVER,5.5,7.0,0.168,2026-12-23T00:10:0
 NBA,2026-12-22,Bilal Coulibaly,WAS,TOR,REB,OVER,2.5,3.0,0.051,2026-12-23T00:10:00+00:00,2.0,L
 NBA,2026-12-22,Immanuel Quickley,TOR,WAS,AST,OVER,6.5,7.0,0.007,2026-12-23T00:10:00+00:00,6.0,L
 NBA,2026-12-22,Immanuel Quickley,TOR,WAS,REB,OVER,3.5,4.0,0.004,2026-12-23T00:10:00+00:00,3.0,L
+NBA,2026-12-22,Ja'Kobe Walter,TOR,WAS,FG3M,OVER,1.5,2.0,0.013,2026-12-23T00:10:00+00:00,1.0,L
+NBA,2026-12-22,Ja'Kobe Walter,TOR,WAS,PA,OVER,12.5,14.0,0.071,2026-12-23T00:10:00+00:00,7.0,L
+NBA,2026-12-22,Ja'Kobe Walter,TOR,WAS,PR,OVER,15.5,16.0,0.022,2026-12-23T00:10:00+00:00,10.0,L
+NBA,2026-12-22,Ja'Kobe Walter,TOR,WAS,PRA,OVER,17.5,18.0,0.014,2026-12-23T00:10:00+00:00,12.0,L
 NBA,2026-12-22,Ja'Kobe Walter,TOR,WAS,PTS,OVER,11.5,12.0,0.046,2026-12-23T00:10:00+00:00,5.0,L
 NBA,2026-12-22,Jakob Poeltl,TOR,WAS,AST,OVER,1.5,2.0,0.075,2026-12-23T00:10:00+00:00,,VOID
 NBA,2026-12-22,Jakob Poeltl,TOR,WAS,PA,OVER,12.5,13.0,0.004,2026-12-23T00:10:00+00:00,,VOID
 NBA,2026-12-22,Jamison Battle,TOR,WAS,PTS,OVER,8.5,9.0,0.021,2026-12-23T00:10:00+00:00,11.0,W
+NBA,2026-12-22,Toronto Raptors,Toronto Raptors,Washington Wizards,TEAM TOTAL,OVER,110.5,111.8,,2026-12-23T00:10:00+00:00,102.0,L
+NBA,2026-12-22,Toronto Raptors at Washington Wizards,Washington Wizards,Toronto Raptors,GAME TOTAL,OVER,221.5,222.1,,2026-12-23T00:10:00+00:00,211.0,L
 NBA,2026-12-22,Trae Young,WAS,TOR,PA,OVER,25.5,26.0,0.005,2026-12-23T00:10:00+00:00,23.0,L
 NBA,2026-12-22,Trae Young,WAS,TOR,PR,OVER,19.5,20.0,0.004,2026-12-23T00:10:00+00:00,16.0,L
 NBA,2026-12-22,Trae Young,WAS,TOR,PTS,OVER,17.5,18.0,0.034,2026-12-23T00:10:00+00:00,12.0,L
+NBA,2026-12-22,Washington Wizards,Washington Wizards,Toronto Raptors,TEAM TOTAL,UNDER,111.5,110.2,,2026-12-23T00:10:00+00:00,109.0,W
 NCAAB,2026-12-22,Mercer Bears,Mercer Bears,Tennessee Tech Golden Eagles,TEAM TOTAL,UNDER,82.0,79.5,,2026-12-23T00:30:00+00:00,86.0,L
 NCAAB,2026-12-22,Mercer Bears at Tennessee Tech Golden Eagles,Tennessee Tech Golden Eagles,Mercer Bears,GAME TOTAL,UNDER,178.5,171.6,,2026-12-23T00:30:00+00:00,181.0,L
 NCAAB,2026-12-22,San José St Spartans,San José St Spartans,UC San Diego Tritons,TEAM TOTAL,OVER,79.5,80.2,,2026-12-23T00:30:00+00:00,83.0,W
@@ -4290,14 +4305,20 @@ NCAAB,2026-12-22,UMBC Retrievers at Grand Canyon Antelopes,Grand Canyon Antelope
 NCAAB,2026-12-22,Wisconsin Badgers,Wisconsin Badgers,Fort Wayne Mastodons,TEAM TOTAL,OVER,83.5,85.5,,2026-12-23T01:00:00+00:00,71.0,L
 NBA,2026-12-22,Aday Mara,OKC,DET,BLK,OVER,1.5,2.0,0.041,2026-12-23T01:10:00+00:00,2.0,W
 NBA,2026-12-22,Daniss Jenkins,DET,OKC,PTS,OVER,14.5,15.0,0.032,2026-12-23T01:10:00+00:00,21.0,W
+NBA,2026-12-22,Detroit Pistons,Detroit Pistons,Oklahoma City Thunder,TEAM TOTAL,UNDER,109.5,108.8,,2026-12-23T01:10:00+00:00,127.0,L
 NBA,2026-12-22,Duncan Robinson,DET,OKC,FG3M,OVER,2.5,3.0,0.013,2026-12-23T01:10:00+00:00,5.0,W
 NBA,2026-12-22,Isaiah Hartenstein,OKC,DET,PTS,OVER,8.5,9.0,0.056,2026-12-23T01:10:00+00:00,19.0,W
+NBA,2026-12-22,John Collins,DET,OKC,PA,OVER,13.0,15.0,0.05,2026-12-23T01:10:00+00:00,17.0,W
+NBA,2026-12-22,John Collins,DET,OKC,PR,OVER,18.0,20.0,0.046,2026-12-23T01:10:00+00:00,22.0,W
+NBA,2026-12-22,John Collins,DET,OKC,PRA,OVER,19.5,21.0,0.037,2026-12-23T01:10:00+00:00,22.0,W
 NBA,2026-12-22,John Collins,DET,OKC,PTS,OVER,13.5,14.0,0.013,2026-12-23T01:10:00+00:00,17.0,W
+NBA,2026-12-22,John Collins,DET,OKC,REB,OVER,5.5,6.0,0.008,2026-12-23T01:10:00+00:00,5.0,L
 NBA,2026-12-22,Kenrich Williams,OKC,DET,PTS,OVER,9.5,10.0,0.031,2026-12-23T01:10:00+00:00,14.0,W
 NBA,2026-12-22,Kenrich Williams,OKC,DET,REB,OVER,4.5,5.0,0.015,2026-12-23T01:10:00+00:00,2.0,L
 NBA,2026-12-22,Kevin Huerter,DET,OKC,AST,OVER,2.5,3.0,0.034,2026-12-23T01:10:00+00:00,2.0,L
 NBA,2026-12-22,Kevin Huerter,DET,OKC,RA,OVER,5.5,6.0,0.003,2026-12-23T01:10:00+00:00,5.0,L
 NBA,2026-12-22,Kevin Huerter,DET,OKC,REB,OVER,2.5,3.0,0.07,2026-12-23T01:10:00+00:00,3.0,W
+NBA,2026-12-22,Oklahoma City Thunder,Oklahoma City Thunder,Detroit Pistons,TEAM TOTAL,UNDER,110.5,110.2,,2026-12-23T01:10:00+00:00,117.0,L
 NBA,2026-12-22,Paul Reed Jr,DET,OKC,PTS,OVER,7.5,8.0,0.03,2026-12-23T01:10:00+00:00,12.0,W
 NBA,2026-12-22,Ron Holland,DET,OKC,REB,OVER,2.5,3.0,0.004,2026-12-23T01:10:00+00:00,,VOID
 NBA,2026-12-22,Shai Gilgeous-Alexander,OKC,DET,STL,OVER,0.5,1.0,0.004,2026-12-23T01:10:00+00:00,3.0,W
@@ -4312,6 +4333,7 @@ NCAAB,2026-12-22,SMU Mustangs,SMU Mustangs,Oklahoma Sooners,TEAM TOTAL,OVER,74.5
 NCAAB,2026-12-22,Xavier Musketeers,Xavier Musketeers,Creighton Bluejays,TEAM TOTAL,UNDER,81.5,80.4,,2026-12-23T01:30:00+00:00,71.0,W
 NCAAB,2026-12-22,BYU Cougars,BYU Cougars,La Salle Explorers,TEAM TOTAL,UNDER,94.5,90.8,,2026-12-23T02:00:00+00:00,78.0,W
 NCAAB,2026-12-22,Evansville Purple Aces,Evansville Purple Aces,Valparaiso Beacons,TEAM TOTAL,OVER,69.5,69.7,,2026-12-23T02:00:00+00:00,75.0,W
+NCAAB,2026-12-22,Evansville Purple Aces,Evansville Purple Aces,Valparaiso Beacons,TEAM TOTAL,UNDER,69.5,69.3,,2026-12-23T02:00:00+00:00,75.0,L
 NCAAB,2026-12-22,Evansville Purple Aces at Valparaiso Beacons,Valparaiso Beacons,Evansville Purple Aces,GAME TOTAL,UNDER,149.5,147.6,,2026-12-23T02:00:00+00:00,157.0,L
 NCAAB,2026-12-22,Harvard Crimson,Harvard Crimson,Saint Mary's Gaels,TEAM TOTAL,OVER,61.5,63.1,,2026-12-23T02:00:00+00:00,72.0,W
 NCAAB,2026-12-22,Harvard Crimson at Saint Mary's Gaels,Saint Mary's Gaels,Harvard Crimson,GAME TOTAL,OVER,140.5,143.0,,2026-12-23T02:00:00+00:00,159.0,W
@@ -4329,20 +4351,26 @@ NCAAB,2026-12-22,Eastern Washington Eagles,Eastern Washington Eagles,Washington 
 NCAAB,2026-12-22,North Dakota St Bison,North Dakota St Bison,CSU Northridge Matadors,TEAM TOTAL,OVER,79.5,79.9,,2026-12-23T03:00:00+00:00,74.0,L
 NCAAB,2026-12-22,North Dakota St Bison at CSU Northridge Matadors,CSU Northridge Matadors,North Dakota St Bison,GAME TOTAL,UNDER,165.5,164.8,,2026-12-23T03:00:00+00:00,164.0,W
 NCAAB,2026-12-22,Pacific Tigers,Pacific Tigers,Sacramento St Hornets,TEAM TOTAL,OVER,73.5,74.6,,2026-12-23T03:00:00+00:00,83.0,W
+NCAAB,2026-12-22,Pacific Tigers at Sacramento St Hornets,Sacramento St Hornets,Pacific Tigers,GAME TOTAL,OVER,145.5,145.7,,2026-12-23T03:00:00+00:00,158.0,W
 NCAAB,2026-12-22,Pacific Tigers at Sacramento St Hornets,Sacramento St Hornets,Pacific Tigers,GAME TOTAL,UNDER,145.5,144.2,,2026-12-23T03:00:00+00:00,158.0,L
 NCAAB,2026-12-22,Sacramento St Hornets,Sacramento St Hornets,Pacific Tigers,TEAM TOTAL,UNDER,72.5,69.8,,2026-12-23T03:00:00+00:00,75.0,L
 NCAAB,2026-12-22,Seattle Redhawks,Seattle Redhawks,UC Davis Aggies,TEAM TOTAL,UNDER,79.5,77.3,,2026-12-23T03:00:00+00:00,85.0,L
 NCAAB,2026-12-22,UC Davis Aggies,UC Davis Aggies,Seattle Redhawks,TEAM TOTAL,OVER,63.5,64.9,,2026-12-23T03:00:00+00:00,71.0,W
+NCAAB,2026-12-22,UC Davis Aggies at Seattle Redhawks,Seattle Redhawks,UC Davis Aggies,GAME TOTAL,OVER,142.5,142.8,,2026-12-23T03:00:00+00:00,156.0,W
 NCAAB,2026-12-22,UC Davis Aggies at Seattle Redhawks,Seattle Redhawks,UC Davis Aggies,GAME TOTAL,UNDER,142.5,142.3,,2026-12-23T03:00:00+00:00,156.0,L
 NCAAB,2026-12-22,UNLV Rebels,UNLV Rebels,Cal Poly Mustangs,TEAM TOTAL,UNDER,88.5,86.4,,2026-12-23T03:00:00+00:00,92.0,L
 NCAAB,2026-12-22,USC Trojans,USC Trojans,Western Michigan Broncos,TEAM TOTAL,UNDER,85.5,83.5,,2026-12-23T03:00:00+00:00,82.0,W
 NCAAB,2026-12-22,Washington St Cougars,Washington St Cougars,Eastern Washington Eagles,TEAM TOTAL,UNDER,77.5,62.0,,2026-12-23T03:00:00+00:00,59.0,W
 NCAAB,2026-12-22,Western Michigan Broncos,Western Michigan Broncos,USC Trojans,TEAM TOTAL,OVER,63.5,65.0,,2026-12-23T03:00:00+00:00,62.0,L
+NCAAB,2026-12-22,Western Michigan Broncos at USC Trojans,USC Trojans,Western Michigan Broncos,GAME TOTAL,OVER,148.5,148.9,,2026-12-23T03:00:00+00:00,144.0,L
 NBA,2026-12-22,Caleb Martin,DAL,GSW,AST,OVER,2.5,3.0,0.028,2026-12-23T03:40:00+00:00,4.0,W
+NBA,2026-12-22,Dallas Mavericks,Dallas Mavericks,Golden State Warriors,TEAM TOTAL,OVER,112.5,112.6,,2026-12-23T03:40:00+00:00,128.0,W
+NBA,2026-12-22,Dallas Mavericks at Golden State Warriors,Golden State Warriors,Dallas Mavericks,GAME TOTAL,OVER,227.5,228.8,,2026-12-23T03:40:00+00:00,246.0,W
 NBA,2026-12-22,Daniel Gafford,DAL,GSW,PTS,OVER,10.5,11.0,0.03,2026-12-23T03:40:00+00:00,13.0,W
 NBA,2026-12-22,Draymond Green,GSW,DAL,AST,OVER,4.5,5.0,0.002,2026-12-23T03:40:00+00:00,,VOID
 NBA,2026-12-22,Draymond Green,GSW,DAL,PA,OVER,10.5,11.0,0.017,2026-12-23T03:40:00+00:00,,VOID
 NBA,2026-12-22,Draymond Green,GSW,DAL,PTS,OVER,5.5,6.0,0.037,2026-12-23T03:40:00+00:00,,VOID
+NBA,2026-12-22,Golden State Warriors,Golden State Warriors,Dallas Mavericks,TEAM TOTAL,OVER,115.5,116.2,,2026-12-23T03:40:00+00:00,118.0,W
 NBA,2026-12-22,Morez Johnson Jr.,DAL,GSW,AST,OVER,1.5,2.0,0.048,2026-12-23T03:40:00+00:00,2.0,W
 NBA,2026-12-22,Naji Marshall,DAL,GSW,AST,OVER,2.5,3.0,0.045,2026-12-23T03:40:00+00:00,1.0,L
 NBA,2026-12-22,Naji Marshall,DAL,GSW,RA,OVER,5.5,6.0,0.017,2026-12-23T03:40:00+00:00,1.0,L
@@ -4457,11 +4485,13 @@ NFL,2026-12-26,Tyler Warren,IND,Cincinnati Bengals at Indianapolis Colts,REC YDS
 NFL,2026-12-26,Aaron Jones,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,15.5,16.9,0.045278371585195765,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Aaron Jones,MIN,Washington Commanders at Minnesota Vikings,RUSH ATT,OVER,9.5,11.4,0.1782460803685073,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Aaron Jones,MIN,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,36.5,42.1,0.08897288025274952,2026-12-27T01:00:00+00:00,,
+NFL,2026-12-26,Antonio Williams,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,40.5,42.1,0.020583997342568328,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Austin Ekeler,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,7.5,10.4,0.11824665419242703,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Austin Ekeler,WAS,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,15.5,17.3,0.061829915379397526,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Chig Okonkwo,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,28.5,31.5,0.05084630945147017,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,INT,OVER,0.5,0.7,0.050611206537403475,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,PASS CMP,OVER,18.5,19.0,0.0061344772863886066,2026-12-27T01:00:00+00:00,,
+NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,PASS YDS,OVER,195.5,193.7,0.0019962902535246574,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,RUSH ATT,OVER,4.5,6.4,0.19315782008799687,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,27.5,34.6,0.10184168791381654,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Jordan Addison,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,45.5,50.0,0.055833700229291905,2026-12-27T01:00:00+00:00,,
@@ -4470,12 +4500,14 @@ NFL,2026-12-26,Jordan Mason,MIN,Washington Commanders at Minnesota Vikings,REC Y
 NFL,2026-12-26,Jordan Mason,MIN,Washington Commanders at Minnesota Vikings,RUSH ATT,OVER,10.5,13.1,0.23110809254950127,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Jordan Mason,MIN,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,40.5,50.0,0.21598663873164692,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Justin Jefferson,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,78.5,85.3,0.05569732536323063,2026-12-27T01:00:00+00:00,,
+NFL,2026-12-26,Kirk Cousins,MIN,Washington Commanders at Minnesota Vikings,PASS TD,OVER,1.5,1.9,0.0013631539435878803,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Kirk Cousins,MIN,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,0.5,4.0,0.3478844276428068,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Minnesota Vikings,Minnesota Vikings,Washington Commanders,TEAM TOTAL,OVER,24.5,25.1,,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Myles Price,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,10.5,14.3,0.09382340222251118,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Rachaad White,WAS,Washington Commanders at Minnesota Vikings,REC,OVER,1.5,1.5,0.0462864958886246,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Rachaad White,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,5.5,9.3,0.10134346334264033,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Rachaad White,WAS,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,4.5,11.6,0.1561012701826895,2026-12-27T01:00:00+00:00,,
+NFL,2026-12-26,Stefon Diggs,WAS,Washington Commanders at Minnesota Vikings,REC,OVER,4.5,4.4,0.0057338515252634,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,Stefon Diggs,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,43.5,47.6,0.0797995371392562,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,T.J. Hockenson,MIN,Washington Commanders at Minnesota Vikings,REC,OVER,4.5,4.7,0.0066236120695610246,2026-12-27T01:00:00+00:00,,
 NFL,2026-12-26,T.J. Hockenson,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,45.5,48.0,0.038119132721158966,2026-12-27T01:00:00+00:00,,
@@ -4577,6 +4609,7 @@ NFL,2026-12-27,Josh Downs,KC,San Francisco 49ers at Kansas City Chiefs,REC YDS,O
 NFL,2026-12-27,Kaelon Black,SF,San Francisco 49ers at Kansas City Chiefs,RUSH YDS,OVER,25.5,27.4,0.033699844623335085,2026-12-27T21:25:00+00:00,,
 NFL,2026-12-27,Kenneth Walker III,KC,San Francisco 49ers at Kansas City Chiefs,REC,OVER,2.5,3.4,0.12282456291634425,2026-12-27T21:25:00+00:00,,
 NFL,2026-12-27,Kenneth Walker III,KC,San Francisco 49ers at Kansas City Chiefs,REC YDS,OVER,16.5,21.1,0.10849063167072248,2026-12-27T21:25:00+00:00,,
+NFL,2026-12-27,Mike Evans,SF,San Francisco 49ers at Kansas City Chiefs,REC YDS,OVER,61.5,62.0,0.003665504798087915,2026-12-27T21:25:00+00:00,,
 NFL,2026-12-27,Patrick Mahomes,KC,San Francisco 49ers at Kansas City Chiefs,INT,OVER,0.5,0.7,0.03661383182825556,2026-12-27T21:25:00+00:00,,
 NFL,2026-12-27,Patrick Mahomes,KC,San Francisco 49ers at Kansas City Chiefs,PASS CMP,OVER,22.5,22.8,0.008925603680078997,2026-12-27T21:25:00+00:00,,
 NFL,2026-12-27,Patrick Mahomes,KC,San Francisco 49ers at Kansas City Chiefs,PASS TD,OVER,1.5,1.5,0.010085293343168267,2026-12-27T21:25:00+00:00,,
