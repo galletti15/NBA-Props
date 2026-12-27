@@ -4525,66 +4525,66 @@ NBA,2026-12-25,Nikola Jokic,DEN,GSW,PTS,OVER,24.5,25.0,0.001,2026-12-26T03:30:00
 NBA,2026-12-25,Rui Hachimura,DEN,GSW,FG3M,OVER,1.5,2.0,0.035,2026-12-26T03:30:00+00:00,,VOID
 NBA,2026-12-25,Stephen Curry,GSW,DEN,PR,OVER,30.5,31.0,0.0,2026-12-26T03:30:00+00:00,26.0,L
 NBA,2026-12-25,Stephen Curry,GSW,DEN,REB,OVER,3.5,4.0,0.007,2026-12-26T03:30:00+00:00,3.0,L
-NFL,2026-12-26,Andrei Iosivas,CIN,Cincinnati Bengals at Indianapolis Colts,REC,OVER,1.5,1.6,0.10004473451081125,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Andrei Iosivas,CIN,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,11.5,24.2,0.2376708909297009,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Anthony Gould,IND,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,30.5,35.2,0.08874055148558535,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Anthony Richardson,IND,Cincinnati Bengals at Indianapolis Colts,PASS CMP,OVER,17.5,17.4,0.0034434789636727525,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Anthony Richardson,IND,Cincinnati Bengals at Indianapolis Colts,PASS TD,OVER,1.5,1.2,0.001872006006201632,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Anthony Richardson,IND,Cincinnati Bengals at Indianapolis Colts,PASS YDS,OVER,197.5,212.1,0.06364130451217709,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Ashton Dulin,IND,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,16.5,22.5,0.14030553288926823,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Cincinnati Bengals,Cincinnati Bengals,Indianapolis Colts,TEAM TOTAL,UNDER,31.5,29.3,,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Cincinnati Bengals at Indianapolis Colts,Indianapolis Colts,Cincinnati Bengals,GAME TOTAL,UNDER,54.0,52.4,,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Dohnte Meyers,CIN,Cincinnati Bengals at Indianapolis Colts,REC,OVER,0.5,1.2,0.046835673376182885,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Dohnte Meyers,CIN,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,7.5,14.8,0.14693686378862825,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Indianapolis Colts,Indianapolis Colts,Cincinnati Bengals,TEAM TOTAL,OVER,22.5,22.9,,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Ja'Marr Chase,CIN,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,90.5,93.5,0.014110255630882751,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Joe Burrow,CIN,Cincinnati Bengals at Indianapolis Colts,INT,OVER,0.5,0.5,0.00323175247830787,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Joe Burrow,CIN,Cincinnati Bengals at Indianapolis Colts,PASS YDS,OVER,293.5,296.2,0.013487810094674813,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Joe Burrow,CIN,Cincinnati Bengals at Indianapolis Colts,RUSH YDS,OVER,8.5,12.7,0.1664500817467386,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Jonathan Taylor,IND,Cincinnati Bengals at Indianapolis Colts,RUSH ATT,OVER,14.5,15.9,0.10876848003195361,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Jonathan Taylor,IND,Cincinnati Bengals at Indianapolis Colts,RUSH YDS,OVER,58.5,76.5,0.18439990616657392,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Laquon Treadwell,IND,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,33.5,38.4,0.10929873516226923,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Mike Gesicki,CIN,Cincinnati Bengals at Indianapolis Colts,REC,OVER,1.5,2.3,0.08721307433692727,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Mike Gesicki,CIN,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,21.5,30.4,0.13548208308822624,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Tee Higgins,CIN,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,76.5,80.1,0.03298992634631337,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Tyler Warren,IND,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,44.5,50.2,0.09589072884740724,2026-12-26T21:30:00+00:00,,
-NFL,2026-12-26,Aaron Jones,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,15.5,16.8,0.03807646852127178,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Aaron Jones,MIN,Washington Commanders at Minnesota Vikings,RUSH ATT,OVER,9.5,11.4,0.2007867003808047,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Aaron Jones,MIN,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,35.5,42.2,0.09775887275730688,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Antonio Williams,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,40.5,42.3,0.021832427848148206,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Austin Ekeler,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,7.5,10.4,0.11604630939503918,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Austin Ekeler,WAS,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,15.5,17.4,0.065522225124028,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Chig Okonkwo,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,30.5,31.7,0.022221547877788572,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,INT,OVER,0.5,0.7,0.04657863698206388,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,PASS CMP,OVER,18.5,18.9,0.023582969109866347,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,PASS YDS,OVER,195.5,193.7,0.0019962902535246574,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,RUSH ATT,OVER,4.5,6.4,0.20624154219203816,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,27.5,34.5,0.1029504438803972,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Jordan Addison,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,48.5,50.3,0.015729423952530297,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Jordan Mason,MIN,Washington Commanders at Minnesota Vikings,REC,OVER,0.5,1.0,0.08551215884722152,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Jordan Mason,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,0.5,5.4,0.4674198373443516,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Jordan Mason,MIN,Washington Commanders at Minnesota Vikings,RUSH ATT,OVER,11.5,13.1,0.18651202222539948,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Jordan Mason,MIN,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,42.5,50.2,0.1688679506403623,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Justin Jefferson,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,79.5,85.2,0.04534481951123159,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Kirk Cousins,MIN,Washington Commanders at Minnesota Vikings,PASS TD,OVER,1.5,1.9,0.004088203130220847,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Kirk Cousins,MIN,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,0.5,4.0,0.32809605364945815,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Minnesota Vikings,Minnesota Vikings,Washington Commanders,TEAM TOTAL,OVER,24.5,25.1,,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Minnesota Vikings,Minnesota Vikings,Washington Commanders,TEAM TOTAL,UNDER,25.5,25.1,,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Myles Price,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,13.5,14.5,0.03430066862210257,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Rachaad White,WAS,Washington Commanders at Minnesota Vikings,REC,OVER,1.5,1.5,0.058502051537826394,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Rachaad White,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,5.5,9.3,0.09103471661322649,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Rachaad White,WAS,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,4.5,11.7,0.1599470047360379,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Stefon Diggs,WAS,Washington Commanders at Minnesota Vikings,REC,OVER,4.5,4.4,0.02663652548726214,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Stefon Diggs,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,42.5,47.8,0.09756941310130895,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,T.J. Hockenson,MIN,Washington Commanders at Minnesota Vikings,REC,OVER,4.5,4.7,0.0066236120695610246,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,T.J. Hockenson,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,47.5,48.2,0.004013538359113,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Washington Commanders,Washington Commanders,Minnesota Vikings,TEAM TOTAL,OVER,17.5,17.8,,2026-12-27T01:00:00+00:00,,
-NFL,2026-12-26,Washington Commanders at Minnesota Vikings,Minnesota Vikings,Washington Commanders,GAME TOTAL,OVER,42.5,43.0,,2026-12-27T01:00:00+00:00,,
+NFL,2026-12-26,Andrei Iosivas,CIN,Cincinnati Bengals at Indianapolis Colts,REC,OVER,1.5,1.6,0.10004473451081125,2026-12-26T21:30:00+00:00,,VOID
+NFL,2026-12-26,Andrei Iosivas,CIN,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,11.5,24.2,0.2376708909297009,2026-12-26T21:30:00+00:00,,VOID
+NFL,2026-12-26,Anthony Gould,IND,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,30.5,35.2,0.08874055148558535,2026-12-26T21:30:00+00:00,53.0,W
+NFL,2026-12-26,Anthony Richardson,IND,Cincinnati Bengals at Indianapolis Colts,PASS CMP,OVER,17.5,17.4,0.0034434789636727525,2026-12-26T21:30:00+00:00,18.0,W
+NFL,2026-12-26,Anthony Richardson,IND,Cincinnati Bengals at Indianapolis Colts,PASS TD,OVER,1.5,1.2,0.001872006006201632,2026-12-26T21:30:00+00:00,1.0,L
+NFL,2026-12-26,Anthony Richardson,IND,Cincinnati Bengals at Indianapolis Colts,PASS YDS,OVER,197.5,212.1,0.06364130451217709,2026-12-26T21:30:00+00:00,203.0,W
+NFL,2026-12-26,Ashton Dulin,IND,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,16.5,22.5,0.14030553288926823,2026-12-26T21:30:00+00:00,23.0,W
+NFL,2026-12-26,Cincinnati Bengals,Cincinnati Bengals,Indianapolis Colts,TEAM TOTAL,UNDER,31.5,29.3,,2026-12-26T21:30:00+00:00,41.0,L
+NFL,2026-12-26,Cincinnati Bengals at Indianapolis Colts,Indianapolis Colts,Cincinnati Bengals,GAME TOTAL,UNDER,54.0,52.4,,2026-12-26T21:30:00+00:00,64.0,L
+NFL,2026-12-26,Dohnte Meyers,CIN,Cincinnati Bengals at Indianapolis Colts,REC,OVER,0.5,1.2,0.046835673376182885,2026-12-26T21:30:00+00:00,1.0,W
+NFL,2026-12-26,Dohnte Meyers,CIN,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,7.5,14.8,0.14693686378862825,2026-12-26T21:30:00+00:00,2.0,L
+NFL,2026-12-26,Indianapolis Colts,Indianapolis Colts,Cincinnati Bengals,TEAM TOTAL,OVER,22.5,22.9,,2026-12-26T21:30:00+00:00,23.0,W
+NFL,2026-12-26,Ja'Marr Chase,CIN,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,90.5,93.5,0.014110255630882751,2026-12-26T21:30:00+00:00,30.0,L
+NFL,2026-12-26,Joe Burrow,CIN,Cincinnati Bengals at Indianapolis Colts,INT,OVER,0.5,0.5,0.00323175247830787,2026-12-26T21:30:00+00:00,0.0,L
+NFL,2026-12-26,Joe Burrow,CIN,Cincinnati Bengals at Indianapolis Colts,PASS YDS,OVER,293.5,296.2,0.013487810094674813,2026-12-26T21:30:00+00:00,117.0,L
+NFL,2026-12-26,Joe Burrow,CIN,Cincinnati Bengals at Indianapolis Colts,RUSH YDS,OVER,8.5,12.7,0.1664500817467386,2026-12-26T21:30:00+00:00,8.0,L
+NFL,2026-12-26,Jonathan Taylor,IND,Cincinnati Bengals at Indianapolis Colts,RUSH ATT,OVER,14.5,15.9,0.10876848003195361,2026-12-26T21:30:00+00:00,13.0,L
+NFL,2026-12-26,Jonathan Taylor,IND,Cincinnati Bengals at Indianapolis Colts,RUSH YDS,OVER,58.5,76.5,0.18439990616657392,2026-12-26T21:30:00+00:00,62.0,W
+NFL,2026-12-26,Laquon Treadwell,IND,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,33.5,38.4,0.10929873516226923,2026-12-26T21:30:00+00:00,33.0,L
+NFL,2026-12-26,Mike Gesicki,CIN,Cincinnati Bengals at Indianapolis Colts,REC,OVER,1.5,2.3,0.08721307433692727,2026-12-26T21:30:00+00:00,1.0,L
+NFL,2026-12-26,Mike Gesicki,CIN,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,21.5,30.4,0.13548208308822624,2026-12-26T21:30:00+00:00,11.0,L
+NFL,2026-12-26,Tee Higgins,CIN,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,76.5,80.1,0.03298992634631337,2026-12-26T21:30:00+00:00,3.0,L
+NFL,2026-12-26,Tyler Warren,IND,Cincinnati Bengals at Indianapolis Colts,REC YDS,OVER,44.5,50.2,0.09589072884740724,2026-12-26T21:30:00+00:00,83.0,W
+NFL,2026-12-26,Aaron Jones,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,15.5,16.8,0.03807646852127178,2026-12-27T01:00:00+00:00,24.0,W
+NFL,2026-12-26,Aaron Jones,MIN,Washington Commanders at Minnesota Vikings,RUSH ATT,OVER,9.5,11.4,0.2007867003808047,2026-12-27T01:00:00+00:00,13.0,W
+NFL,2026-12-26,Aaron Jones,MIN,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,35.5,42.2,0.09775887275730688,2026-12-27T01:00:00+00:00,71.0,W
+NFL,2026-12-26,Antonio Williams,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,40.5,42.3,0.021832427848148206,2026-12-27T01:00:00+00:00,103.0,W
+NFL,2026-12-26,Austin Ekeler,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,7.5,10.4,0.11604630939503918,2026-12-27T01:00:00+00:00,16.0,W
+NFL,2026-12-26,Austin Ekeler,WAS,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,15.5,17.4,0.065522225124028,2026-12-27T01:00:00+00:00,9.0,L
+NFL,2026-12-26,Chig Okonkwo,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,30.5,31.7,0.022221547877788572,2026-12-27T01:00:00+00:00,26.0,L
+NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,INT,OVER,0.5,0.7,0.04657863698206388,2026-12-27T01:00:00+00:00,0.0,L
+NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,PASS CMP,OVER,18.5,18.9,0.023582969109866347,2026-12-27T01:00:00+00:00,13.0,L
+NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,PASS YDS,OVER,195.5,193.7,0.0019962902535246574,2026-12-27T01:00:00+00:00,218.0,W
+NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,RUSH ATT,OVER,4.5,6.4,0.20624154219203816,2026-12-27T01:00:00+00:00,4.0,L
+NFL,2026-12-26,Jayden Daniels,WAS,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,27.5,34.5,0.1029504438803972,2026-12-27T01:00:00+00:00,7.0,L
+NFL,2026-12-26,Jordan Addison,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,48.5,50.3,0.015729423952530297,2026-12-27T01:00:00+00:00,24.0,L
+NFL,2026-12-26,Jordan Mason,MIN,Washington Commanders at Minnesota Vikings,REC,OVER,0.5,1.0,0.08551215884722152,2026-12-27T01:00:00+00:00,2.0,W
+NFL,2026-12-26,Jordan Mason,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,0.5,5.4,0.4674198373443516,2026-12-27T01:00:00+00:00,13.0,W
+NFL,2026-12-26,Jordan Mason,MIN,Washington Commanders at Minnesota Vikings,RUSH ATT,OVER,11.5,13.1,0.18651202222539948,2026-12-27T01:00:00+00:00,10.0,L
+NFL,2026-12-26,Jordan Mason,MIN,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,42.5,50.2,0.1688679506403623,2026-12-27T01:00:00+00:00,52.0,W
+NFL,2026-12-26,Justin Jefferson,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,79.5,85.2,0.04534481951123159,2026-12-27T01:00:00+00:00,59.0,L
+NFL,2026-12-26,Kirk Cousins,MIN,Washington Commanders at Minnesota Vikings,PASS TD,OVER,1.5,1.9,0.004088203130220847,2026-12-27T01:00:00+00:00,0.0,L
+NFL,2026-12-26,Kirk Cousins,MIN,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,0.5,4.0,0.32809605364945815,2026-12-27T01:00:00+00:00,1.0,W
+NFL,2026-12-26,Minnesota Vikings,Minnesota Vikings,Washington Commanders,TEAM TOTAL,OVER,24.5,25.1,,2026-12-27T01:00:00+00:00,10.0,L
+NFL,2026-12-26,Minnesota Vikings,Minnesota Vikings,Washington Commanders,TEAM TOTAL,UNDER,25.5,25.1,,2026-12-27T01:00:00+00:00,10.0,W
+NFL,2026-12-26,Myles Price,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,13.5,14.5,0.03430066862210257,2026-12-27T01:00:00+00:00,23.0,W
+NFL,2026-12-26,Rachaad White,WAS,Washington Commanders at Minnesota Vikings,REC,OVER,1.5,1.5,0.058502051537826394,2026-12-27T01:00:00+00:00,1.0,L
+NFL,2026-12-26,Rachaad White,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,5.5,9.3,0.09103471661322649,2026-12-27T01:00:00+00:00,22.0,W
+NFL,2026-12-26,Rachaad White,WAS,Washington Commanders at Minnesota Vikings,RUSH YDS,OVER,4.5,11.7,0.1599470047360379,2026-12-27T01:00:00+00:00,0.0,L
+NFL,2026-12-26,Stefon Diggs,WAS,Washington Commanders at Minnesota Vikings,REC,OVER,4.5,4.4,0.02663652548726214,2026-12-27T01:00:00+00:00,1.0,L
+NFL,2026-12-26,Stefon Diggs,WAS,Washington Commanders at Minnesota Vikings,REC YDS,OVER,42.5,47.8,0.09756941310130895,2026-12-27T01:00:00+00:00,7.0,L
+NFL,2026-12-26,T.J. Hockenson,MIN,Washington Commanders at Minnesota Vikings,REC,OVER,4.5,4.7,0.0066236120695610246,2026-12-27T01:00:00+00:00,6.0,W
+NFL,2026-12-26,T.J. Hockenson,MIN,Washington Commanders at Minnesota Vikings,REC YDS,OVER,47.5,48.2,0.004013538359113,2026-12-27T01:00:00+00:00,54.0,W
+NFL,2026-12-26,Washington Commanders,Washington Commanders,Minnesota Vikings,TEAM TOTAL,OVER,17.5,17.8,,2026-12-27T01:00:00+00:00,17.0,L
+NFL,2026-12-26,Washington Commanders at Minnesota Vikings,Minnesota Vikings,Washington Commanders,GAME TOTAL,OVER,42.5,43.0,,2026-12-27T01:00:00+00:00,27.0,L
 NFL,2026-12-27,Adonai Mitchell,NYJ,New England Patriots at New York Jets,REC,OVER,2.5,2.5,0.023965506508070278,2026-12-27T18:00:00+00:00,,
 NFL,2026-12-27,Adonai Mitchell,NYJ,New England Patriots at New York Jets,REC YDS,OVER,31.5,43.5,0.12309273223800299,2026-12-27T18:00:00+00:00,,
 NFL,2026-12-27,Alvin Kamara,NO,Arizona Cardinals at New Orleans Saints,REC,OVER,0.5,0.9,0.018266941566590367,2026-12-27T18:00:00+00:00,,
 NFL,2026-12-27,Arizona Cardinals,Arizona Cardinals,New Orleans Saints,TEAM TOTAL,OVER,19.5,20.9,,2026-12-27T18:00:00+00:00,,
-NFL,2026-12-27,Arizona Cardinals at New Orleans Saints,New Orleans Saints,Arizona Cardinals,GAME TOTAL,OVER,44.5,47.6,,2026-12-27T18:00:00+00:00,,
+NFL,2026-12-27,Arizona Cardinals at New Orleans Saints,New Orleans Saints,Arizona Cardinals,GAME TOTAL,OVER,45.0,47.6,,2026-12-27T18:00:00+00:00,,
 NFL,2026-12-27,Atlanta Falcons,Atlanta Falcons,Tampa Bay Buccaneers,TEAM TOTAL,OVER,19.5,21.5,,2026-12-27T18:00:00+00:00,,
 NFL,2026-12-27,Audric Estime,NO,Arizona Cardinals at New Orleans Saints,RUSH ATT,OVER,7.5,7.7,0.003920700840450153,2026-12-27T18:00:00+00:00,,
 NFL,2026-12-27,Audric Estime,NO,Arizona Cardinals at New Orleans Saints,RUSH YDS,OVER,30.5,31.1,0.004422496823032751,2026-12-27T18:00:00+00:00,,
@@ -4802,7 +4802,7 @@ NFL,2026-12-28,Jared Goff,DET,New York Giants at Detroit Lions,RUSH YDS,OVER,2.5
 NFL,2026-12-28,Malachi Fields,NYG,New York Giants at Detroit Lions,REC YDS,OVER,36.5,42.0,0.055789714492484044,2026-12-29T01:15:00+00:00,,
 NFL,2026-12-28,Malik Nabers,NYG,New York Giants at Detroit Lions,REC,OVER,5.5,5.7,0.029962457171104517,2026-12-29T01:15:00+00:00,,
 NFL,2026-12-28,Malik Nabers,NYG,New York Giants at Detroit Lions,REC YDS,OVER,62.5,72.2,0.09211380237129152,2026-12-29T01:15:00+00:00,,
-NFL,2026-12-28,New York Giants,New York Giants,Detroit Lions,TEAM TOTAL,UNDER,21.5,21.4,,2026-12-29T01:15:00+00:00,,
+NFL,2026-12-28,New York Giants,New York Giants,Detroit Lions,TEAM TOTAL,UNDER,22.5,21.4,,2026-12-29T01:15:00+00:00,,
 NFL,2026-12-28,New York Giants at Detroit Lions,Detroit Lions,New York Giants,GAME TOTAL,OVER,50.0,51.0,,2026-12-29T01:15:00+00:00,,
 NFL,2026-12-28,Tyrone Tracy Jr.,NYG,New York Giants at Detroit Lions,REC,OVER,1.5,1.6,0.05298649271313449,2026-12-29T01:15:00+00:00,,
 NFL,2026-12-28,Tyrone Tracy Jr.,NYG,New York Giants at Detroit Lions,REC YDS,OVER,7.5,12.4,0.1164545756116181,2026-12-29T01:15:00+00:00,,
