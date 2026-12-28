@@ -1,4 +1,4 @@
-"""Record tracker: NBA/NFL props plus NBA/NFL/NCAAB totals (Overs & Unders). Run: python record.py [--backfill]"""
+"""Record tracker: NBA/NFL/NHL props plus NBA/NFL/NCAAB totals (Overs & Unders). Run: python record.py [--backfill]"""
 import sys, json, re, statistics, subprocess, unicodedata
 from pathlib import Path
 import pandas as pd
@@ -9,10 +9,10 @@ import ncaab_shadow
 
 LOG = Path('data/pick_log.csv')
 OUT = Path('docs/record.json')
-SOURCES = {'NBA': ('docs/data.json', '2026-12-10T00:00:00Z'), 'NFL': ('docs/nfl.json', '2026-12-09T23:57:00Z')}
+SOURCES = {'NBA': ('docs/data.json', '2026-12-10T00:00:00Z'), 'NFL': ('docs/nfl.json', '2026-12-09T23:57:00Z'), 'NHL': ('docs/nhl.json', '2026-12-21T00:00:00Z')}
 TOTALS_PATH = 'docs/totals.json'
 TOTALS_START = {'NBA': '2026-12-11T10:20:00Z', 'NFL': '2026-12-11T10:25:00Z', 'NCAAB': '2026-12-09T17:25:00Z'}
-ROUTES = {'NBA': 'basketball/nba', 'NFL': 'football/nfl', 'NCAAB': 'basketball/mens-college-basketball'}
+ROUTES = {'NBA': 'basketball/nba', 'NFL': 'football/nfl', 'NCAAB': 'basketball/mens-college-basketball', 'NHL': 'hockey/nhl'}
 TOT = ('GAME TOTAL', 'TEAM TOTAL')
 BOOKS = ['betmgm', 'fanduel', 'draftkings', 'caesars', 'williamhill', 'novig', 'thescore', 'espnbet', 'fanatics']
 COLS = ['sport', 'date', 'player', 'team', 'opp', 'market', 'pick', 'line', 'proj', 'edge', 'tip', 'actual', 'result']
@@ -50,7 +50,7 @@ def add_picks(rows, payload, as_of, sport):
             continue
         if sport == 'NBA' and r.get('proj_source', 'consensus') != 'consensus':
             continue
-        if sport == 'NFL' and 'onsensus' not in str(r.get('status', '')):
+        if sport in ('NFL', 'NHL') and 'onsensus' not in str(r.get('status', '')):
             continue
         tip = utc(tip_raw)
         if as_of >= tip:
@@ -216,7 +216,7 @@ def scoreboard(sport, d):
             else:
                 a = item
         if h and a:
-            out.append(dict(home=h[0], hs=h[1], away=a[0], aws=a[1]))
+            out.append(dict(home=h[0], hs=h[1], away=a[0], aws=a[1], id=ev.get('id')))
     return out
 
 def find_event(evs, sport, home, away):
@@ -253,6 +253,70 @@ def grade_totals(rows, now):
             if e:
                 finish(r, e['aws'])
 
+def num(v):
+    try:
+        return float(str(v).split('/')[0])
+    except (TypeError, ValueError):
+        return None
+
+def nhl_box(event_id):
+    try:
+        j = requests.get('https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary', params={'event': event_id}, timeout=25).json()
+    except Exception:
+        return {}
+    out = {}
+    for t in j.get('boxscore', {}).get('players', []):
+        for grp in t.get('statistics', []):
+            labels = grp.get('labels') or []
+            for a in grp.get('athletes', []):
+                nm = nname(a.get('athlete', {}).get('displayName', ''))
+                if nm:
+                    out.setdefault(nm, {}).update(dict(zip(labels, a.get('stats', []))))
+    return out
+
+def grade_nhl(rows, now):
+    todo = due(rows, 'NHL', now)
+    if not todo:
+        return
+    boards, boxes = {}, {}
+    for r in todo:
+        parts = str(r['opp']).split(' at ')
+        if len(parts) != 2:
+            continue
+        away, home = parts
+        tip = utc(r['tip']).tz_convert('America/New_York')
+        evs = []
+        for off in (0, 1, -1):
+            d = (tip + pd.Timedelta(days=off)).strftime('%Y%m%d')
+            if d not in boards:
+                boards[d] = scoreboard('NHL', d)
+            evs += boards[d]
+        e = find_event(evs, 'NHL', home, away)
+        if not e or not e.get('id'):
+            continue
+        if e['id'] not in boxes:
+            boxes[e['id']] = nhl_box(e['id'])
+        box = boxes[e['id']]
+        if not box:
+            continue
+        p = box.get(nname(r['player']))
+        if p is None:
+            r['result'] = 'VOID'
+            continue
+        if r['market'] == 'SOG':
+            v = num(p.get('S', p.get('SOG')))
+            if v is None:
+                continue
+            finish(r, v)
+        elif r['market'] == 'SAVES':
+            sa, sv = num(p.get('SA')), num(p.get('SV'))
+            if sv is None:
+                continue
+            if not sa:
+                r['result'] = 'VOID'
+                continue
+            finish(r, sv)
+
 def save(rows, now):
     items = sorted(rows.values(), key=lambda r: (r['tip'], r['player'], r['market'], r.get('pick', 'OVER')))
     LOG.parent.mkdir(exist_ok=True)
@@ -279,6 +343,7 @@ def main():
         add_totals(rows, json.loads(tp.read_text()), now)
     grade_nba(rows, now)
     grade_nfl(rows, now)
+    grade_nhl(rows, now)
     grade_totals(rows, now)
     save(rows, now)
 
