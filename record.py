@@ -46,7 +46,7 @@ def load_log():
 def add_picks(rows, payload, as_of, sport):
     for r in payload.get('props', []):
         tip_raw = r.get('tip') or r.get('start')
-        if r.get('pick') != 'OVER' or not tip_raw:
+        if r.get('pick') not in ('OVER', 'UNDER') or not tip_raw:
             continue
         if sport == 'NBA' and r.get('proj_source', 'consensus') != 'consensus':
             continue
@@ -55,8 +55,9 @@ def add_picks(rows, payload, as_of, sport):
         tip = utc(tip_raw)
         if as_of >= tip:
             continue
+        edge = abs(r['edge']) if r.get('edge') is not None else None
         row = dict(sport=sport, date=tip.tz_convert('America/New_York').strftime('%Y-%m-%d'), player=r['player'],
-                   team=r['team'], opp=r['opp'], market=r['market'], pick='OVER', line=r['line'], proj=r['proj'], edge=r['edge'],
+                   team=r['team'], opp=r['opp'], market=r['market'], pick=r['pick'], line=r['line'], proj=r['proj'], edge=edge,
                    tip=tip.isoformat(), actual=None, result=None)
         old = rows.get(key(row))
         if old and old.get('result'):
