@@ -1,7 +1,7 @@
 """Daily, cached game-total and team-total odds for the free plan."""
 import copy
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import totals_pipeline as totals
 import ncaab_shadow
@@ -10,7 +10,8 @@ STATE = Path('data/free-plan-totals.json')
 OUT = Path('docs/totals.json')
 RESERVE = 25
 TEAM_RESERVE = 50
-NOTE = ('FREE PLAN: game-total odds fetched at most once per league per UTC day. '
+STALE_HOURS = {'basketball_nba': 6}
+NOTE = ('FREE PLAN: game-total odds fetched at most once per league per UTC day (NBA: re-fetched when the cached pull is over 6 hours old, so late-posting games appear). '
         'Team-total odds are fetched at most once per game per UTC day once lines exist (about 1 credit per game); games with no posted lines are re-checked on each refresh at no credit cost. Requests pause at a 50-credit floor; unposted lines are unavailable, not inferred. '
         'NBA/NFL player-prop automatic refreshes are paused; manual runs still spend credits. '
         'Projections use 3-source consensus (PropFinder, SportsLine, DRatings) where available. '
@@ -31,6 +32,19 @@ def write(path, value):
 
 def has_team_lines(data):
     return any(m.get('key') == 'team_totals' for b in data.get('bookmakers', []) for m in b.get('markets', []))
+
+def refetch_due(entry, sport):
+    hours = STALE_HOURS.get(sport)
+    if not hours:
+        return False
+    stamp = entry.get('attempt_at')
+    if not stamp:
+        return True
+    try:
+        last = datetime.fromisoformat(stamp)
+    except ValueError:
+        return True
+    return datetime.now(timezone.utc) - last > timedelta(hours=hours)
 
 def cached_team_totals(state, sport, path, params, fetch, today):
     event_id = path.split('/')[2]
@@ -66,13 +80,14 @@ def cached_odds(state, sport, path, params, fetch, today):
         raise RuntimeError('Free-plan mode allows only game-total and team-total odds')
     entries = state.setdefault('leagues', {})
     entry = entries.setdefault(sport, {})
-    if entry.get('attempt_day') == today:
+    if entry.get('attempt_day') == today and not refetch_due(entry, sport):
         if entry.get('data_day') == today:
             return copy.deepcopy(entry['data'])
         raise RuntimeError('Already attempted today; cached data retained. '+entry.get('error',''))
     if state.get('balance_day') == today and state.get('remaining', RESERVE+1) <= RESERVE:
         raise RuntimeError('Free-plan odds paused at the 25-credit reserve')
     entry['attempt_day'] = today
+    entry['attempt_at'] = datetime.now(timezone.utc).isoformat()
     try:
         data, remaining = fetch(sport, path, params)
         if not isinstance(data, list):
