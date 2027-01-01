@@ -7,7 +7,7 @@ from espn_data import update_history, norm
 SEASON_START = pd.Timestamp("2026-10-20")
 KEY = os.environ.get("ODDS_API_KEY", "")
 BASE = "https://api.the-odds-api.com/v4/sports/basketball_nba"
-NY_BOOKS = "draftkings,fanduel,betmgm,williamhill_us,fanatics,betrivers,espnbet"
+NY_BOOKS = "draftkings,fanduel,betmgm,betrivers,espnbet"
 MARKETS = {
     "player_points": "PTS",
     "player_rebounds": "REB",

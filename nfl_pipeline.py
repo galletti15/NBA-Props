@@ -8,7 +8,7 @@ import nflreadpy as nfl
 from scipy.stats import norm, poisson
 
 MAX_JUICE = -125
-NY_BOOKS = 'draftkings,fanduel,betmgm,williamhill_us,fanatics,betrivers,espnbet'
+NY_BOOKS = 'draftkings,fanduel,betmgm,betrivers,espnbet'
 MARKETS = {
     'player_pass_yds': ('PASS YDS', 'passing_yards'),
     'player_pass_attempts': ('PASS ATT', 'attempts'),

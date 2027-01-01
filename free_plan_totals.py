@@ -11,13 +11,13 @@ OUT = Path('docs/totals.json')
 RESERVE = 25
 TEAM_RESERVE = 50
 STALE_HOURS = {'basketball_nba': 6}
-NY_BOOKS = 'draftkings,fanduel,betmgm,williamhill_us,fanatics,betrivers,espnbet'
+NY_BOOKS = 'draftkings,fanduel,betmgm,betrivers,espnbet'
 NOTE = ('FREE PLAN: game-total odds fetched at most once per league per UTC day (NBA: re-fetched when the cached pull is over 6 hours old, so late-posting games appear). '
         'Team-total odds are fetched at most once per game per UTC day once lines exist (about 1 credit per game); games with no posted lines are re-checked on each refresh at no credit cost. Requests pause at a 50-credit floor; unposted lines are unavailable, not inferred. '
         'NBA/NFL player-prop automatic refreshes are paused; manual runs still spend credits. '
         'Projections use 3-source consensus (PropFinder, SportsLine, DRatings) where available. '
         'NBA and NCAAB: all games in the next 24 hours. NFL and NCAAF: all games in the next 7 days. Decimal odds. '
-        'Odds come only from New York-licensed books (DraftKings, FanDuel, BetMGM, Caesars, Fanatics, BetRivers, theScore Bet). '
+        'Odds come only from New York-licensed books (DraftKings, FanDuel, BetMGM, BetRivers, theScore Bet). '
         'Cached odds retain sportsbook timestamps and may be stale. '
         'A 25-credit reserve pauses further game-total requests after a low balance is reported.')
 

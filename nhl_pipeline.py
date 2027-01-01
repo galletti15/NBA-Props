@@ -8,7 +8,7 @@ import requests
 from scipy.stats import nbinom
 
 BASE = 'https://api.the-odds-api.com/v4/sports/icehockey_nhl'
-NY_BOOKS = 'draftkings,fanduel,betmgm,williamhill_us,fanatics,betrivers,espnbet'
+NY_BOOKS = 'draftkings,fanduel,betmgm,betrivers,espnbet'
 MARKETS = {'player_shots_on_goal': ('SOG', 'sog', 0.12), 'player_total_saves': ('SAVES', 'saves', 0.03)}
 CONSENSUS_FILE = Path('data/nhl_consensus_today.csv')
 MIN_SOURCES = {'sog': 3, 'saves': 2}
