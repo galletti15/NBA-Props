@@ -7,6 +7,7 @@ from espn_data import update_history, norm
 SEASON_START = pd.Timestamp("2026-10-20")
 KEY = os.environ.get("ODDS_API_KEY", "")
 BASE = "https://api.the-odds-api.com/v4/sports/basketball_nba"
+NY_BOOKS = "draftkings,fanduel,betmgm,williamhill_us,fanatics,betrivers,espnbet"
 MARKETS = {
     "player_points": "PTS",
     "player_rebounds": "REB",
@@ -158,7 +159,7 @@ def odds_events():
 
 def spreads():
     """Home-team median spread per event id (negative = home favored)."""
-    r = odds_request('/odds', list, regions='us', markets='spreads', oddsFormat='american')
+    r = odds_request('/odds', list, bookmakers=NY_BOOKS, markets='spreads', oddsFormat='american')
     out = {}
     for e in r:
         pts = [o["point"] for b in e.get("bookmakers", []) for m in b["markets"]
@@ -167,7 +168,7 @@ def spreads():
     return out
 
 def props(ev):
-    r = odds_request(f"/events/{ev['id']}/odds", dict, regions='us',
+    r = odds_request(f"/events/{ev['id']}/odds", dict, bookmakers=NY_BOOKS,
                      markets=','.join(MARKETS), oddsFormat='american')
     rows = []
     for b in r.get("bookmakers", []):

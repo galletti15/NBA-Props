@@ -8,6 +8,7 @@ import nflreadpy as nfl
 from scipy.stats import norm, poisson
 
 MAX_JUICE = -125
+NY_BOOKS = 'draftkings,fanduel,betmgm,williamhill_us,fanatics,betrivers,espnbet'
 MARKETS = {
     'player_pass_yds': ('PASS YDS', 'passing_yards'),
     'player_pass_attempts': ('PASS ATT', 'attempts'),
@@ -113,7 +114,7 @@ def main():
         all_groups = {k:v for k,v in g.groupby('match_name')}
         groups = {k:v for k,v in all_groups.items() if v.player_id.nunique()==1}
         for event in events:
-            data = request('/events/'+event['id']+'/odds', regions='us', markets=','.join(MARKETS), oddsFormat='american')
+            data = request('/events/'+event['id']+'/odds', bookmakers=NY_BOOKS, markets=','.join(MARKETS), oddsFormat='american')
             pairs = {}
             for book in data.get('bookmakers',[]):
                 for market in book.get('markets',[]):
@@ -202,7 +203,7 @@ def main():
     teams = {team_code(x['team']) for x in rows}
     no_lines = sorted(r['player'] for k, r in consensus.items() if k not in odds_names and team_code(r.get('team')) in teams)
     diagnostics = dict(updated=now.isoformat(), skip_reasons=skip_reasons, resolved_duplicates=resolved_duplicates, consensus_players_without_lines=no_lines, odds_player_count=len(odds_names), players_with_props=sorted({r['player'] for r in rows}))
-    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 4-site consensus (RotoWire, FantasyPros, SportsLine, Dimers) where available; rush attempts and touchdowns use RotoWire and FantasyPros only; pass completions use FantasyPros and Dimers; interceptions use FantasyPros and RotoWire. Pass attempts are not shown (only one site projects them). Spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. American odds. Only lines where the pick price is -125 or better are shown (one line per player and market, largest edge). Players or markets without a consensus projection or a qualifying line are not shown. All upcoming games with posted markets.',skipped=skipped)
+    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 4-site consensus (RotoWire, FantasyPros, SportsLine, Dimers) where available; rush attempts and touchdowns use RotoWire and FantasyPros only; pass completions use FantasyPros and Dimers; interceptions use FantasyPros and RotoWire. Pass attempts are not shown (only one site projects them). Spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. American odds from New York-licensed books only. Only lines where the pick price is -125 or better are shown (one line per player and market, largest edge). Players or markets without a consensus projection or a qualifying line are not shown. All upcoming games with posted markets.',skipped=skipped)
     write_json('docs/nfl.json', payload)
     write_json('docs/nfl_diagnostics.json', diagnostics)
 

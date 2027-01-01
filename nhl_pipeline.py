@@ -8,6 +8,7 @@ import requests
 from scipy.stats import nbinom
 
 BASE = 'https://api.the-odds-api.com/v4/sports/icehockey_nhl'
+NY_BOOKS = 'draftkings,fanduel,betmgm,williamhill_us,fanatics,betrivers,espnbet'
 MARKETS = {'player_shots_on_goal': ('SOG', 'sog', 0.12), 'player_total_saves': ('SAVES', 'saves', 0.03)}
 CONSENSUS_FILE = Path('data/nhl_consensus_today.csv')
 MIN_SOURCES = {'sog': 3, 'saves': 2}
@@ -121,7 +122,7 @@ def main():
     events = [e for e in events if (team_of(e['home_team']) in teams or team_of(e['away_team']) in teams or team_of(e['home_team']) is None)]
     rows, skipped, skip_reasons, odds_names = [], 0, {}, set()
     for event in events:
-        data = request('/events/'+event['id']+'/odds', regions='us', markets=','.join(MARKETS), oddsFormat='american')
+        data = request('/events/'+event['id']+'/odds', bookmakers=NY_BOOKS, markets=','.join(MARKETS), oddsFormat='american')
         pairs = {}
         for book in data.get('bookmakers', []):
             for market in book.get('markets', []):
@@ -182,7 +183,7 @@ def main():
     rows.sort(key=lambda r: abs(r['edge']), reverse=True)
     no_lines = sorted(r['player'] for (k, st), r in consensus.items() if k not in odds_names)
     diagnostics = dict(updated=now.isoformat(), skip_reasons=skip_reasons, consensus_players_without_lines=no_lines, odds_player_count=len(odds_names), model_error=model_error, players_with_props=sorted({r['player'] for r in rows}))
-    payload = dict(updated=now.isoformat(), props=rows, message='NHL shots on goal use a 3-site consensus (RotoWire, SportsLine, 5v5 Hockey); goalie saves use RotoWire, SportsLine and a shots-against x save-percentage model from NHL stats. Spread is an assumed negative-binomial dispersion, not fitted to game logs. Not backtested. No lineup, injury or matchup adjustments. Probabilities are conditional on playing. American odds. Only lines where the pick price is -125 or better are shown (one line per player and market, largest edge). Players without a full consensus projection or a qualifying line are not shown.', skipped=skipped)
+    payload = dict(updated=now.isoformat(), props=rows, message='NHL shots on goal use a 3-site consensus (RotoWire, SportsLine, 5v5 Hockey); goalie saves use RotoWire, SportsLine and a shots-against x save-percentage model from NHL stats. Spread is an assumed negative-binomial dispersion, not fitted to game logs. Not backtested. No lineup, injury or matchup adjustments. Probabilities are conditional on playing. American odds from New York-licensed books only. Only lines where the pick price is -125 or better are shown (one line per player and market, largest edge). Players without a full consensus projection or a qualifying line are not shown.', skipped=skipped)
     write_json('docs/nhl.json', payload)
     write_json('docs/nhl_diagnostics.json', diagnostics)
 
