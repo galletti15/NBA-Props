@@ -1,4 +1,4 @@
-"""NHL props: shots on goal and goalie saves vs a manual consensus projection. SOG = mean of RotoWire, SportsLine and 5v5 Hockey (all three required). Saves = mean of RotoWire, SportsLine and a shots x save% model (RotoWire and SportsLine both required; the model is added when the NHL stats API loads). American odds, one main line per player and market. Props without a consensus projection are never shown. Spread is an assumed negative-binomial dispersion (not fitted to game logs). No injury, lineup or matchup adjustments."""
+"""NHL props: shots on goal and goalie saves vs a manual consensus projection. SOG = mean of RotoWire, SportsLine and 5v5 Hockey (all three required). Saves = mean of RotoWire, SportsLine and a shots x save% model (RotoWire and SportsLine both required; the model is added when the NHL stats API loads). American odds, one line per player and market: the qualifying line (pick price -125 or better) with the largest edge. Props without a consensus projection or a qualifying line are never shown. Spread is an assumed negative-binomial dispersion (not fitted to game logs). No injury, lineup or matchup adjustments."""
 import csv, json, os, re, unicodedata
 from datetime import datetime, timezone
 import unicodedata as _u
@@ -11,6 +11,7 @@ BASE = 'https://api.the-odds-api.com/v4/sports/icehockey_nhl'
 MARKETS = {'player_shots_on_goal': ('SOG', 'sog', 0.12), 'player_total_saves': ('SAVES', 'saves', 0.03)}
 CONSENSUS_FILE = Path('data/nhl_consensus_today.csv')
 MIN_SOURCES = {'sog': 3, 'saves': 2}
+MAX_JUICE = -125
 TEAMS = {'Anaheim Ducks':'ANA','Boston Bruins':'BOS','Buffalo Sabres':'BUF','Calgary Flames':'CGY','Carolina Hurricanes':'CAR','Chicago Blackhawks':'CHI','Colorado Avalanche':'COL','Columbus Blue Jackets':'CBJ','Dallas Stars':'DAL','Detroit Red Wings':'DET','Edmonton Oilers':'EDM','Florida Panthers':'FLA','Los Angeles Kings':'LAK','Minnesota Wild':'MIN','Montreal Canadiens':'MTL','Nashville Predators':'NSH','New Jersey Devils':'NJD','New York Islanders':'NYI','New York Rangers':'NYR','Ottawa Senators':'OTT','Philadelphia Flyers':'PHI','Pittsburgh Penguins':'PIT','San Jose Sharks':'SJS','Seattle Kraken':'SEA','St. Louis Blues':'STL','Tampa Bay Lightning':'TBL','Toronto Maple Leafs':'TOR','Utah Mammoth':'UTA','Vancouver Canucks':'VAN','Vegas Golden Knights':'VGK','Washington Capitals':'WSH','Winnipeg Jets':'WPG'}
 
 def name(s):
@@ -136,8 +137,6 @@ def main():
             if full:
                 by_market.setdefault((player, market), []).append((line, full))
         for (player, market), opts in by_market.items():
-            med = float(np.median([o[0] for o in opts]))
-            line, books = max(opts, key=lambda o: (len(o[1]), -abs(o[0]-med), -o[0]))
             label, stat, disp = MARKETS[market]
             n = name(player)
             odds_names.add(n)
@@ -154,24 +153,36 @@ def main():
                 if ms:
                     mu = (mu*n_sites + ms)/(n_sites+1)
                     n_sites += 1
-            po, pu = probs(mu, disp, line)
-            if po+pu <= 0:
+            cands = []
+            for line, books in opts:
+                po, pu = probs(mu, disp, line)
+                if po+pu <= 0:
+                    continue
+                po /= po+pu
+                fair = []
+                for b in books.values():
+                    a, c = imp(b['Over']), imp(b['Under'])
+                    fair.append(a/(a+c))
+                mp = float(np.mean(fair))
+                edge = po-mp
+                pick = 'OVER' if edge >= 0 else 'UNDER'
+                bo = max(books.values(), key=lambda b: b['Over'])
+                bu = max(books.values(), key=lambda b: b['Under'])
+                price = bo['Over'] if pick == 'OVER' else bu['Under']
+                if price < MAX_JUICE:
+                    continue
+                cands.append((abs(edge), line, po, mp, edge, pick, bo, bu))
+            if not cands:
+                skipped += 1
+                skip_reasons[player+' '+label] = 'no line with pick price at -125 or better'
                 continue
-            po /= po+pu
-            fair = []
-            for b in books.values():
-                a, c = imp(b['Over']), imp(b['Under'])
-                fair.append(a/(a+c))
-            mp = float(np.mean(fair))
-            edge = po-mp
-            bo = max(books.values(), key=lambda b: b['Over'])
-            bu = max(books.values(), key=lambda b: b['Under'])
+            _, line, po, mp, edge, pick, bo, bu = max(cands, key=lambda c: c[0])
             sites = 'RotoWire, SportsLine, 5v5 Hockey' if stat == 'sog' else ('RotoWire, SportsLine, shots x save% model' if n_sites == 3 else 'RotoWire, SportsLine')
-            rows.append(dict(player=player, team=crow['team'], opp=event['away_team']+' at '+event['home_team'], market=label, line=line, proj=round(mu, 2), p_over=po, mkt_p_over=mp, edge=edge, pick='OVER' if edge >= 0 else 'UNDER', best_over=f"{int(round(bo['Over'])):+d} {bo['title']}", best_under=f"{int(round(bu['Under'])):+d} {bu['title']}", status='Consensus projection ('+sites+'); lineup and injury status NOT connected', sample=n_sites, start=event['commence_time']))
+            rows.append(dict(player=player, team=crow['team'], opp=event['away_team']+' at '+event['home_team'], market=label, line=line, proj=round(mu, 2), p_over=po, mkt_p_over=mp, edge=edge, pick=pick, best_over=f"{int(round(bo['Over'])):+d} {bo['title']}", best_under=f"{int(round(bu['Under'])):+d} {bu['title']}", status='Consensus projection ('+sites+'); lineup and injury status NOT connected', sample=n_sites, start=event['commence_time']))
     rows.sort(key=lambda r: abs(r['edge']), reverse=True)
     no_lines = sorted(r['player'] for (k, st), r in consensus.items() if k not in odds_names)
     diagnostics = dict(updated=now.isoformat(), skip_reasons=skip_reasons, consensus_players_without_lines=no_lines, odds_player_count=len(odds_names), model_error=model_error, players_with_props=sorted({r['player'] for r in rows}))
-    payload = dict(updated=now.isoformat(), props=rows, message='NHL shots on goal use a 3-site consensus (RotoWire, SportsLine, 5v5 Hockey); goalie saves use RotoWire, SportsLine and a shots-against x save-percentage model from NHL stats. Spread is an assumed negative-binomial dispersion, not fitted to game logs. Not backtested. No lineup, injury or matchup adjustments. Probabilities are conditional on playing. American odds. One main line per player and market; alternate lines are excluded. Players without a full consensus projection are not shown.', skipped=skipped)
+    payload = dict(updated=now.isoformat(), props=rows, message='NHL shots on goal use a 3-site consensus (RotoWire, SportsLine, 5v5 Hockey); goalie saves use RotoWire, SportsLine and a shots-against x save-percentage model from NHL stats. Spread is an assumed negative-binomial dispersion, not fitted to game logs. Not backtested. No lineup, injury or matchup adjustments. Probabilities are conditional on playing. American odds. Only lines where the pick price is -125 or better are shown (one line per player and market, largest edge). Players without a full consensus projection or a qualifying line are not shown.', skipped=skipped)
     write_json('docs/nhl.json', payload)
     write_json('docs/nhl_diagnostics.json', diagnostics)
 

@@ -1,4 +1,4 @@
-"""NFL props: 4-site consensus (RotoWire/FantasyPros/SportsLine/Dimers) projection, historical spread. Rush attempts and touchdowns use RotoWire and FantasyPros only. Pass completions use FantasyPros and Dimers; interceptions use FantasyPros and RotoWire. American odds, one main line per player and market. Props without a consensus projection are never shown. No injury, weather or matchup adjustments."""
+"""NFL props: 4-site consensus (RotoWire/FantasyPros/SportsLine/Dimers) projection, historical spread. Rush attempts and touchdowns use RotoWire and FantasyPros only. Pass completions use FantasyPros and Dimers; interceptions use FantasyPros and RotoWire. American odds, one line per player and market: the qualifying line (pick price -125 or better) with the largest edge. Props without a consensus projection or a qualifying line are never shown. No injury, weather or matchup adjustments."""
 import csv, json, os, re, unicodedata
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -7,6 +7,7 @@ import requests
 import nflreadpy as nfl
 from scipy.stats import norm, poisson
 
+MAX_JUICE = -125
 MARKETS = {
     'player_pass_yds': ('PASS YDS', 'passing_yards'),
     'player_pass_attempts': ('PASS ATT', 'attempts'),
@@ -127,12 +128,7 @@ def main():
                 full = {k:v for k,v in books.items() if 'Over' in v and 'Under' in v}
                 if full:
                     by_market.setdefault((player, market), []).append((line, full))
-            main_pairs = {}
             for (player, market), opts in by_market.items():
-                med = float(np.median([o[0] for o in opts]))
-                line, books = max(opts, key=lambda o: (len(o[1]), -abs(o[0]-med), -o[0]))
-                main_pairs[(player, market, line)] = books
-            for (player, market, line), books in main_pairs.items():
                 n = name(player)
                 odds_names.add(n)
                 crow = consensus.get(n)
@@ -168,33 +164,45 @@ def main():
                 status = 'Consensus projection (RotoWire, FantasyPros, SportsLine, Dimers); injury status NOT connected'
                 if market in TWO_SITE_MARKETS:
                     status = 'Consensus projection (2 sites: ' + TWO_SITE_MARKETS[market] + '); injury status NOT connected'
-                if 'YDS' in label:
-                    po = float(norm.sf(line,loc=mu,scale=sd))
-                    pu = 1-po
-                else:
-                    po = float(poisson.sf(np.floor(line),mu))
-                    pu = float(poisson.cdf(np.ceil(line)-1,mu))
-                if po+pu <= 0:
+                cands = []
+                for line, books in opts:
+                    if 'YDS' in label:
+                        po = float(norm.sf(line,loc=mu,scale=sd))
+                        pu = 1-po
+                    else:
+                        po = float(poisson.sf(np.floor(line),mu))
+                        pu = float(poisson.cdf(np.ceil(line)-1,mu))
+                    if po+pu <= 0:
+                        continue
+                    po /= po+pu
+                    fair = []
+                    for b in books.values():
+                        a,c = imp(b['Over']),imp(b['Under'])
+                        fair.append(a/(a+c))
+                    if not fair:
+                        continue
+                    mp = float(np.mean(fair))
+                    edge = po-mp
+                    pick = 'OVER' if edge>=0 else 'UNDER'
+                    bo = max(books.values(), key=lambda b: b['Over'])
+                    bu = max(books.values(), key=lambda b: b['Under'])
+                    price = bo['Over'] if pick=='OVER' else bu['Under']
+                    if price < MAX_JUICE:
+                        continue
+                    cands.append((abs(edge), line, po, mp, edge, pick, bo, bu))
+                if not cands:
+                    skipped += 1
+                    skip_reasons[player] = 'no line with pick price at -125 or better'
                     continue
-                po /= po+pu
-                fair = []
-                for b in books.values():
-                    a,c = imp(b['Over']),imp(b['Under'])
-                    fair.append(a/(a+c))
-                if not fair:
-                    continue
-                mp = float(np.mean(fair))
-                edge = po-mp
-                bo = max(books.values(), key=lambda b: b['Over'])
-                bu = max(books.values(), key=lambda b: b['Under'])
+                _, line, po, mp, edge, pick, bo, bu = max(cands, key=lambda c: c[0])
                 over = f"{int(round(bo['Over'])):+d} {bo['title']}"
                 under = f"{int(round(bu['Under'])):+d} {bu['title']}"
-                rows.append(dict(player=player,team=str(h.iloc[-1].recent_team),opp=event['away_team']+' at '+event['home_team'],market=label,line=line,proj=round(mu,1),p_over=po,mkt_p_over=mp,edge=edge,pick='OVER' if edge>=0 else 'UNDER',best_over=over,best_under=under,status=status,sample=len(h),start=event['commence_time']))
+                rows.append(dict(player=player,team=str(h.iloc[-1].recent_team),opp=event['away_team']+' at '+event['home_team'],market=label,line=line,proj=round(mu,1),p_over=po,mkt_p_over=mp,edge=edge,pick=pick,best_over=over,best_under=under,status=status,sample=len(h),start=event['commence_time']))
     rows.sort(key=lambda r:abs(r['edge']),reverse=True)
     teams = {team_code(x['team']) for x in rows}
     no_lines = sorted(r['player'] for k, r in consensus.items() if k not in odds_names and team_code(r.get('team')) in teams)
     diagnostics = dict(updated=now.isoformat(), skip_reasons=skip_reasons, resolved_duplicates=resolved_duplicates, consensus_players_without_lines=no_lines, odds_player_count=len(odds_names), players_with_props=sorted({r['player'] for r in rows}))
-    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 4-site consensus (RotoWire, FantasyPros, SportsLine, Dimers) where available; rush attempts and touchdowns use RotoWire and FantasyPros only; pass completions use FantasyPros and Dimers; interceptions use FantasyPros and RotoWire. Pass attempts are not shown (only one site projects them). Spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. American odds. One main line per player and market; alternate lines are excluded. Players or markets without a consensus projection are not shown. All upcoming games with posted markets.',skipped=skipped)
+    payload = dict(updated=now.isoformat(),props=rows,message='Projections use a 4-site consensus (RotoWire, FantasyPros, SportsLine, Dimers) where available; rush attempts and touchdowns use RotoWire and FantasyPros only; pass completions use FantasyPros and Dimers; interceptions use FantasyPros and RotoWire. Pass attempts are not shown (only one site projects them). Spread comes from game history. Not backtested. No injury, weather or matchup adjustments. Probabilities are conditional on playing. American odds. Only lines where the pick price is -125 or better are shown (one line per player and market, largest edge). Players or markets without a consensus projection or a qualifying line are not shown. All upcoming games with posted markets.',skipped=skipped)
     write_json('docs/nfl.json', payload)
     write_json('docs/nfl_diagnostics.json', diagnostics)
 
