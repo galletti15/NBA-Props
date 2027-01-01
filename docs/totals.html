@@ -7,7 +7,7 @@ const ALLOWED_BOOKS = [
   'draftkings',
   'caesars',
   'williamhill_us',
-  'novig',
+  'betrivers',
   'thescore',
   'thescore bet',
   'espnbet',
@@ -71,7 +71,7 @@ function draw() {
     }
   });
 
-  $('cards').innerHTML = `<div class=\"card\"><small>Showing ${esc(filteredGames.length)} of ${esc(l.available_games ?? l.games.length)} upcoming games. Filtered to: BetMGM, FanDuel, DraftKings, Caesars, Novig, theScore Bet, Fanatics. Odds: American. Difference = projection minus book line.${minDiff > 0 ? ' Filter: Difference &ge; ' + minDiff.toFixed(1) + ' pts.' : ''}</small></div>` + filteredGames.map(g => {
+  $('cards').innerHTML = `<div class=\"card\"><small>Showing ${esc(filteredGames.length)} of ${esc(l.available_games ?? l.games.length)} upcoming games. New York books only: BetMGM, FanDuel, DraftKings, Caesars, BetRivers, theScore Bet, Fanatics. Odds: American. Difference = projection minus book line.${minDiff > 0 ? ' Filter: Difference &ge; ' + minDiff.toFixed(1) + ' pts.' : ''}</small></div>` + filteredGames.map(g => {
     const p = g.projection;
     return `<div class=\"card\"><h3>${esc(g.away)} at ${esc(g.home)}</h3><small>${esc(new Date(g.start).toLocaleString())}</small><p>${esc(g.model_status)}${g.sample ? ' · Sample: ' + esc(g.sample.home) + ' home-team games / ' + esc(g.sample.away) + ' away-team games' : ''}</p>${view === 'game' ? `<p>Projected game total: ${p ? esc(p.total) : 'Unavailable'}</p>${lines(g.game_quotes, p?.total)}` : `<h4>${esc(g.home)}</h4><p>Projected points: ${p ? esc(p.home) : 'Unavailable'}</p>${lines(g.home_quotes, p?.home)}<h4>${esc(g.away)}</h4><p>Projected points: ${p ? esc(p.away) : 'Unavailable'}</p>${lines(g.away_quotes, p?.away)}<small>${esc(g.team_odds_status)}</small>`}</div>`;
   }).join('');
