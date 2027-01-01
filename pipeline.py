@@ -303,15 +303,31 @@ def main():
                 _, ve = project(c, p, stat, od, op, own, b2b, spread, 0.0)
             else:
                 ve = 0.05
-            line = float(g.line.median())
-            bo = g.loc[g.over.idxmax()]; bu = g.loc[g.under.idxmax()]
-            po = p_over(mu, line, ve, stat)
-            fair = float(np.mean([novig(r.over, r.under) for r in g.itertuples()]))
-            out.append(dict(player=player, team=team, opp=opp, market=stat, proj=round(mu, 2), line=line,
-                p_over=round(po, 3), mkt_p_over=round(fair, 3), edge=round((po-fair)*pp, 3),
+            
+            cands = []
+            for line_val, sub in g.groupby("line"):
+                bo = sub.loc[sub.over.idxmax()]
+                bu = sub.loc[sub.under.idxmax()]
+                po = p_over(mu, float(line_val), ve, stat)
+                fair = float(np.mean([novig(r.over, r.under) for r in sub.itertuples()]))
+                edge = round((po - fair) * pp, 3)
+                pick = "OVER" if po > fair else "UNDER"
+                pick_best_odds = bo.over if pick == "OVER" else bu.under
+                if pick_best_odds < -125:
+                    continue
+                cands.append(dict(line=float(line_val), bo=bo, bu=bu, po=po, fair=fair, edge=edge, pick=pick))
+            
+            if not cands:
+                continue
+            
+            cands.sort(key=lambda x: abs(x["edge"]), reverse=True)
+            best = cands[0]
+            
+            out.append(dict(player=player, team=team, opp=opp, market=stat, proj=round(mu, 2), line=best["line"],
+                p_over=round(best["po"], 3), mkt_p_over=round(best["fair"], 3), edge=best["edge"],
                 play_prob=pp, usage_boost=0.0, spread=spread,
-                pick="OVER" if po > fair else "UNDER", best_over=f"{bo.over:+d} {bo.book}",
-                best_under=f"{bu.under:+d} {bu.book}", status=inj.get(k, "").lower() or "healthy",
+                pick=best["pick"], best_over=f"{best['bo'].over:+d} {best['bo'].book}",
+                best_under=f"{best['bu'].under:+d} {best['bu'].book}", status=inj.get(k, "").lower() or "healthy",
                 tip=ev["commence_time"], proj_source="consensus"))
         out.sort(key=lambda r: -abs(r["edge"]))
     msg = "Projections are the average of RotoWire, FantasyPros, SportsLine and Dimers. Players without a consensus projection are not shown."
