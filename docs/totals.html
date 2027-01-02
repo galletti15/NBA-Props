@@ -67,12 +67,24 @@ function spreadQuotes(q) {
   return (q || []).map(x => ({...x, over: x.home_price, under: x.away_price}));
 }
 
+function projSpread(g, hl) {
+  if (hl == null) return 'Unavailable';
+  const favHome = Number(hl) <= 0;
+  return esc(favHome ? g.home : g.away) + ' ' + esc(fmtLine(-Math.abs(Number(hl))));
+}
+
 function spreadLines(g, p) {
   const filtered = mainLines(spreadQuotes(g.spread_quotes));
   if (!filtered.length) return '<p>No sportsbook spreads available from selected books.</p>';
-  return '<table><tr><th>Book / line</th><th>Home / Away (American)</th><th>Difference</th></tr>' + filtered.map(x => {
-    const d = p == null ? null : x.line - p;
-    return `<tr><td>${esc(x.book)}: ${esc(g.home)} ${esc(fmtLine(x.line))}<br><small>${esc(x.updated ? new Date(x.updated).toLocaleString() : 'Time unavailable')}</small></td><td>${esc(toAmerican(x.home_price))} / ${esc(toAmerican(x.away_price))}</td><td>${d == null ? '—' : (d > 0 ? '+' : '') + d.toFixed(1) + ' pts'}</td></tr>`;
+  return '<table><tr><th>Book / line</th><th>Fav / Dog (American)</th><th>Difference</th></tr>' + filtered.map(x => {
+    const favHome = Number(x.line) <= 0;
+    const fav = favHome ? g.home : g.away;
+    const dog = favHome ? g.away : g.home;
+    const favPrice = favHome ? x.home_price : x.away_price;
+    const dogPrice = favHome ? x.away_price : x.home_price;
+    const spread = Math.abs(Number(x.line));
+    const d = p == null ? null : (favHome ? x.line - p : p - x.line);
+    return `<tr><td>${esc(x.book)}: ${esc(fav)} ${esc(fmtLine(-spread))} / ${esc(dog)} ${esc(fmtLine(spread))}<br><small>${esc(x.updated ? new Date(x.updated).toLocaleString() : 'Time unavailable')}</small></td><td>${esc(toAmerican(favPrice))} / ${esc(toAmerican(dogPrice))}</td><td>${d == null ? '—' : (d > 0 ? '+' : '') + d.toFixed(1) + ' pts'}</td></tr>`;
   }).join('') + '</table>';
 }
 
@@ -105,7 +117,7 @@ function draw() {
     }
   });
 
-  const diffNote = view === 'spread' ? ' Spreads: negative line = home favored. Difference = book line minus projected home line (projected home margin vs. the spread); positive leans home, negative leans away.' : ' Difference = projection minus book line.';
+  const diffNote = view === 'spread' ? ' Spreads: the favorite is the team laying points at that book. Difference = projected favorite margin minus the spread; negative means the favorite is projected to win by less than the spread (leans underdog), positive leans favorite.' : ' Difference = projection minus book line.';
   $('cards').innerHTML = `<div class="card"><small>Showing ${esc(filteredGames.length)} of ${esc(l.available_games ?? l.games.length)} upcoming games. New York books only: BetMGM, FanDuel, DraftKings, Caesars, BetRivers, theScore Bet, Fanatics. Odds: American.${esc(diffNote)}${minDiff > 0 ? ' Filter: Difference &ge; ' + minDiff.toFixed(1) + ' pts.' : ''}</small></div>` + filteredGames.map(g => {
     const p = g.projection;
     const sp = g.spread_projection;
@@ -113,7 +125,7 @@ function draw() {
     if (view === 'game') {
       body = `<p>Projected game total: ${p ? esc(p.total) : 'Unavailable'}</p>${lines(g.game_quotes, p?.total)}`;
     } else if (view === 'spread') {
-      body = `<p>Projected spread: ${sp ? esc(g.home) + ' ' + esc(fmtLine(sp.home_line)) : 'Unavailable'}</p>${spreadLines(g, sp?.home_line)}<small>${esc(g.spread_status || '')}</small>`;
+      body = `<p>Projected spread: ${projSpread(g, sp?.home_line)}</p>${spreadLines(g, sp?.home_line)}<small>${esc(g.spread_status || '')}</small>`;
     } else {
       body = `<h4>${esc(g.home)}</h4><p>Projected points: ${p ? esc(p.home) : 'Unavailable'}</p>${lines(g.home_quotes, p?.home)}<h4>${esc(g.away)}</h4><p>Projected points: ${p ? esc(p.away) : 'Unavailable'}</p>${lines(g.away_quotes, p?.away)}<small>${esc(g.team_odds_status)}</small>`;
     }

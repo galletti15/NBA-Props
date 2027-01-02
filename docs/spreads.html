@@ -20,6 +20,12 @@ function fmtLine(v) {
   return (n > 0 ? '+' : '') + n;
 }
 
+function projSpread(g, hl) {
+  if (hl == null) return 'Unavailable';
+  const favHome = Number(hl) <= 0;
+  return esc(favHome ? g.home : g.away) + ' ' + esc(fmtLine(-Math.abs(Number(hl))));
+}
+
 function mainSpreads(q) {
   const best = new Map();
   for (const x of (q || [])) {
@@ -40,9 +46,15 @@ function hasDiff(quotes, proj, minDiff) {
 function spreadLines(g, p) {
   const filtered = mainSpreads(g.spread_quotes);
   if (!filtered.length) return '<p>No sportsbook spreads available from selected books.</p>';
-  return '<table><tr><th>Book / line</th><th>Home / Away (American)</th><th>Difference</th></tr>' + filtered.map(x => {
-    const d = p == null ? null : x.line - p;
-    return `<tr><td>${esc(x.book)}: ${esc(g.home)} ${esc(fmtLine(x.line))}<br><small>${esc(x.updated ? new Date(x.updated).toLocaleString() : 'Time unavailable')}</small></td><td>${esc(toAmerican(x.home_price))} / ${esc(toAmerican(x.away_price))}</td><td>${d == null ? '—' : (d > 0 ? '+' : '') + d.toFixed(1) + ' pts'}</td></tr>`;
+  return '<table><tr><th>Book / line</th><th>Fav / Dog (American)</th><th>Difference</th></tr>' + filtered.map(x => {
+    const favHome = Number(x.line) <= 0;
+    const fav = favHome ? g.home : g.away;
+    const dog = favHome ? g.away : g.home;
+    const favPrice = favHome ? x.home_price : x.away_price;
+    const dogPrice = favHome ? x.away_price : x.home_price;
+    const spread = Math.abs(Number(x.line));
+    const d = p == null ? null : (favHome ? x.line - p : p - x.line);
+    return `<tr><td>${esc(x.book)}: ${esc(fav)} ${esc(fmtLine(-spread))} / ${esc(dog)} ${esc(fmtLine(spread))}<br><small>${esc(x.updated ? new Date(x.updated).toLocaleString() : 'Time unavailable')}</small></td><td>${esc(toAmerican(favPrice))} / ${esc(toAmerican(dogPrice))}</td><td>${d == null ? '—' : (d > 0 ? '+' : '') + d.toFixed(1) + ' pts'}</td></tr>`;
   }).join('') + '</table>';
 }
 
@@ -61,9 +73,9 @@ function draw() {
     const sp = g.spread_projection;
     return hasDiff(g.spread_quotes, sp ? sp.home_line : null, minDiff);
   });
-  $('cards').innerHTML = `<div class="card"><small>Showing ${esc(games.length)} of ${esc(l.available_games ?? l.games.length)} upcoming games. New York books only. Odds: American. Negative line = home favored. Difference = book line minus projected home line (projected home margin vs. the spread); positive leans home, negative leans away.${minDiff > 0 ? ' Filter: Difference &ge; ' + minDiff.toFixed(1) + ' pts.' : ''}</small></div>` + games.map(g => {
+  $('cards').innerHTML = `<div class="card"><small>Showing ${esc(games.length)} of ${esc(l.available_games ?? l.games.length)} upcoming games. New York books only. Odds: American. The favorite is the team laying points at that book. Difference = projected favorite margin minus the spread; negative means the favorite is projected to win by less than the spread (leans underdog), positive leans favorite.${minDiff > 0 ? ' Filter: Difference &ge; ' + minDiff.toFixed(1) + ' pts.' : ''}</small></div>` + games.map(g => {
     const sp = g.spread_projection;
-    return `<div class="card"><h3>${esc(g.away)} at ${esc(g.home)}</h3><small>${esc(new Date(g.start).toLocaleString())}</small><p>${esc(g.model_status)}</p><p>Projected spread: ${sp ? esc(g.home) + ' ' + esc(fmtLine(sp.home_line)) : 'Unavailable'}</p>${spreadLines(g, sp ? sp.home_line : null)}<small>${esc(g.spread_status || 'No spread data yet; run the Totals workflow')}</small></div>`;
+    return `<div class="card"><h3>${esc(g.away)} at ${esc(g.home)}</h3><small>${esc(new Date(g.start).toLocaleString())}</small><p>${esc(g.model_status)}</p><p>Projected spread: ${projSpread(g, sp ? sp.home_line : null)}</p>${spreadLines(g, sp ? sp.home_line : null)}<small>${esc(g.spread_status || 'No spread data yet; run the Totals workflow')}</small></div>`;
   }).join('');
   if (!games.length) $('cards').innerHTML += '<div class="card">No games match the current filters. Check the message above for feed errors, or lower the difference filter.</div>';
 }
