@@ -1,4 +1,4 @@
-"""Record tracker: NBA/NFL/NHL props plus NBA/NFL/NCAAB totals (Overs & Unders) and NBA/NFL/NCAAF/NCAAB spreads. Run: python record.py [--backfill]"""
+"""Record tracker: NBA/NFL/NHL props plus NBA/NFL/NCAAB totals (Overs & Unders) and NBA/NFL/NCAAF/NCAAB spreads (favorite / underdog). Run: python record.py [--backfill]"""
 import sys, json, re, statistics, subprocess, unicodedata
 from pathlib import Path
 import pandas as pd
@@ -120,8 +120,10 @@ def add_spreads(rows, payload, as_of):
             proj = float(sp['home_line'])
             if line is None or abs(proj - line) < 1e-9:
                 continue
+            fav_home = line <= 0
+            diff = (line - proj) if fav_home else (proj - line)
+            side = 'FAV' if diff > 0 else 'DOG'
             home, away = g['home'], g['away']
-            side = 'HOME' if proj < line else 'AWAY'
             row = dict(sport=label, date=tip.tz_convert('America/New_York').strftime('%Y-%m-%d'), player=away + ' at ' + home,
                        team=home, opp=away, market='SPREAD', pick=side, line=line, proj=proj, edge=None,
                        tip=tip.isoformat(), actual=None, result=None)
@@ -158,13 +160,19 @@ def finish(r, actual):
 
 def finish_spread(r, margin):
     r['actual'] = margin
-    cover = margin + float(r['line'])
+    line = float(r['line'])
+    cover = margin + line
     if cover == 0:
         r['result'] = 'P'
-    elif r.get('pick') == 'AWAY':
-        r['result'] = 'W' if cover < 0 else 'L'
+        return
+    home_covers = cover > 0
+    pick = r.get('pick')
+    if pick in ('FAV', 'DOG'):
+        fav_covers = home_covers == (line <= 0)
+        wins = fav_covers if pick == 'FAV' else not fav_covers
     else:
-        r['result'] = 'W' if cover > 0 else 'L'
+        wins = home_covers if pick == 'HOME' else not home_covers
+    r['result'] = 'W' if wins else 'L'
 
 def due(rows, sport, now, totals=False):
     return [r for r in rows.values() if r['sport'] == sport and (r['market'] in TOT) == totals
