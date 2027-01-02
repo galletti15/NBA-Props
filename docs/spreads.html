@@ -41,7 +41,7 @@ function spreadLines(g, p) {
   const filtered = mainSpreads(g.spread_quotes);
   if (!filtered.length) return '<p>No sportsbook spreads available from selected books.</p>';
   return '<table><tr><th>Book / line</th><th>Home / Away (American)</th><th>Difference</th></tr>' + filtered.map(x => {
-    const d = p == null ? null : p - x.line;
+    const d = p == null ? null : x.line - p;
     return `<tr><td>${esc(x.book)}: ${esc(g.home)} ${esc(fmtLine(x.line))}<br><small>${esc(x.updated ? new Date(x.updated).toLocaleString() : 'Time unavailable')}</small></td><td>${esc(toAmerican(x.home_price))} / ${esc(toAmerican(x.away_price))}</td><td>${d == null ? '—' : (d > 0 ? '+' : '') + d.toFixed(1) + ' pts'}</td></tr>`;
   }).join('') + '</table>';
 }
@@ -61,7 +61,7 @@ function draw() {
     const sp = g.spread_projection;
     return hasDiff(g.spread_quotes, sp ? sp.home_line : null, minDiff);
   });
-  $('cards').innerHTML = `<div class="card"><small>Showing ${esc(games.length)} of ${esc(l.available_games ?? l.games.length)} upcoming games. New York books only. Odds: American. Negative line = home favored. Difference = projected home line minus book line; negative leans home, positive leans away.${minDiff > 0 ? ' Filter: Difference &ge; ' + minDiff.toFixed(1) + ' pts.' : ''}</small></div>` + games.map(g => {
+  $('cards').innerHTML = `<div class="card"><small>Showing ${esc(games.length)} of ${esc(l.available_games ?? l.games.length)} upcoming games. New York books only. Odds: American. Negative line = home favored. Difference = book line minus projected home line (projected home margin vs. the spread); positive leans home, negative leans away.${minDiff > 0 ? ' Filter: Difference &ge; ' + minDiff.toFixed(1) + ' pts.' : ''}</small></div>` + games.map(g => {
     const sp = g.spread_projection;
     return `<div class="card"><h3>${esc(g.away)} at ${esc(g.home)}</h3><small>${esc(new Date(g.start).toLocaleString())}</small><p>${esc(g.model_status)}</p><p>Projected spread: ${sp ? esc(g.home) + ' ' + esc(fmtLine(sp.home_line)) : 'Unavailable'}</p>${spreadLines(g, sp ? sp.home_line : null)}<small>${esc(g.spread_status || 'No spread data yet; run the Totals workflow')}</small></div>`;
   }).join('');

@@ -71,7 +71,7 @@ function spreadLines(g, p) {
   const filtered = mainLines(spreadQuotes(g.spread_quotes));
   if (!filtered.length) return '<p>No sportsbook spreads available from selected books.</p>';
   return '<table><tr><th>Book / line</th><th>Home / Away (American)</th><th>Difference</th></tr>' + filtered.map(x => {
-    const d = p == null ? null : p - x.line;
+    const d = p == null ? null : x.line - p;
     return `<tr><td>${esc(x.book)}: ${esc(g.home)} ${esc(fmtLine(x.line))}<br><small>${esc(x.updated ? new Date(x.updated).toLocaleString() : 'Time unavailable')}</small></td><td>${esc(toAmerican(x.home_price))} / ${esc(toAmerican(x.away_price))}</td><td>${d == null ? '—' : (d > 0 ? '+' : '') + d.toFixed(1) + ' pts'}</td></tr>`;
   }).join('') + '</table>';
 }
@@ -105,8 +105,8 @@ function draw() {
     }
   });
 
-  const spreadNote = view === 'spread' ? ' Spreads: negative line = home favored. Difference = projected home line minus book line; negative leans home, positive leans away.' : '';
-  $('cards').innerHTML = `<div class="card"><small>Showing ${esc(filteredGames.length)} of ${esc(l.available_games ?? l.games.length)} upcoming games. New York books only: BetMGM, FanDuel, DraftKings, Caesars, BetRivers, theScore Bet, Fanatics. Odds: American. Difference = projection minus book line.${esc(spreadNote)}${minDiff > 0 ? ' Filter: Difference &ge; ' + minDiff.toFixed(1) + ' pts.' : ''}</small></div>` + filteredGames.map(g => {
+  const diffNote = view === 'spread' ? ' Spreads: negative line = home favored. Difference = book line minus projected home line (projected home margin vs. the spread); positive leans home, negative leans away.' : ' Difference = projection minus book line.';
+  $('cards').innerHTML = `<div class="card"><small>Showing ${esc(filteredGames.length)} of ${esc(l.available_games ?? l.games.length)} upcoming games. New York books only: BetMGM, FanDuel, DraftKings, Caesars, BetRivers, theScore Bet, Fanatics. Odds: American.${esc(diffNote)}${minDiff > 0 ? ' Filter: Difference &ge; ' + minDiff.toFixed(1) + ' pts.' : ''}</small></div>` + filteredGames.map(g => {
     const p = g.projection;
     const sp = g.spread_projection;
     let body;
