@@ -1,10 +1,11 @@
-"""Daily, cached game-total and team-total odds for the free plan."""
+"""Daily, cached game-total, spread and team-total odds for the free plan."""
 import copy
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import totals_pipeline as totals
 import ncaab_shadow
+import spreads_model
 
 STATE = Path('data/free-plan-totals.json')
 OUT = Path('docs/totals.json')
@@ -12,10 +13,11 @@ RESERVE = 25
 TEAM_RESERVE = 50
 STALE_HOURS = {'basketball_nba': 6}
 NY_BOOKS = 'draftkings,fanduel,betmgm,betrivers,espnbet'
-NOTE = ('FREE PLAN: game-total odds fetched at most once per league per UTC day (NBA: re-fetched when the cached pull is over 6 hours old, so late-posting games appear). '
+NOTE = ('FREE PLAN: game-total and spread odds fetched at most once per league per UTC day (NBA: re-fetched when the cached pull is over 6 hours old, so late-posting games appear). '
         'Team-total odds are fetched at most once per game per UTC day once lines exist (about 1 credit per game); games with no posted lines are re-checked on each refresh at no credit cost. Requests pause at a 50-credit floor; unposted lines are unavailable, not inferred. '
         'NBA/NFL player-prop automatic refreshes are paused; manual runs still spend credits. '
         'Projections use 3-source consensus (PropFinder, SportsLine, DRatings) where available. '
+        'Spread projection = consensus away score minus consensus home score (home line; negative means home favored). '
         'NBA and NCAAB: all games in the next 24 hours. NFL and NCAAF: all games in the next 7 days. Decimal odds. '
         'Odds come only from New York-licensed books (DraftKings, FanDuel, BetMGM, BetRivers, theScore Bet). '
         'Cached odds retain sportsbook timestamps and may be stale. '
@@ -76,12 +78,14 @@ def cached_team_totals(state, sport, path, params, fetch, today):
         raise RuntimeError(entry['error']) from None
 
 def cached_odds(state, sport, path, params, fetch, today):
-    if params.get('markets') == 'team_totals':
+    market = params.get('markets')
+    if market == 'team_totals':
         return cached_team_totals(state, sport, path, params, fetch, today)
-    if path != '/odds' or params.get('markets') != 'totals':
-        raise RuntimeError('Free-plan mode allows only game-total and team-total odds')
+    if path != '/odds' or market not in ('totals', 'spreads'):
+        raise RuntimeError('Free-plan mode allows only game-total, spread and team-total odds')
     entries = state.setdefault('leagues', {})
-    entry = entries.setdefault(sport, {})
+    slot = sport if market == 'totals' else sport + '|spreads'
+    entry = entries.setdefault(slot, {})
     if entry.get('attempt_day') == today and not refetch_due(entry, sport):
         if entry.get('data_day') == today:
             return copy.deepcopy(entry['data'])
@@ -134,6 +138,10 @@ def main():
         result = original_build(label, config)
         if label in ('NCAAB', 'NBA', 'NFL', 'NCAAF'):
             ncaab_shadow.add_shadow(result, config[1], totals, state, now)
+            try:
+                spreads_model.add_spreads(result, config[0], totals)
+            except Exception as exc:
+                print('Spread model skipped:', label, type(exc).__name__)
         return result
     totals.build_league = build_with_shadow
     leagues = []
@@ -146,6 +154,7 @@ def main():
             result['games'] = [g for g in result.get('games',[]) if datetime.fromisoformat(g['start'].replace('Z','+00:00'))>now]
             for g in result['games']:
                 g['home_quotes'],g['away_quotes'] = [],[]
+                g['spread_quotes'] = []
                 g['team_odds_status'] = 'Refresh unavailable; team lines cleared and projections may be stale'
             result['available_games'] = len(result['games'])
         leagues.append(result)
