@@ -1,4 +1,4 @@
-"""Record tracker: NBA/NFL/NHL props plus NBA/NFL/NCAAB totals (Overs & Unders). Run: python record.py [--backfill]"""
+"""Record tracker: NBA/NFL/NHL props plus NBA/NFL/NCAAB totals (Overs & Unders) and NBA/NFL/NCAAF/NCAAB spreads. Run: python record.py [--backfill]"""
 import sys, json, re, statistics, subprocess, unicodedata
 from pathlib import Path
 import pandas as pd
@@ -12,8 +12,9 @@ OUT = Path('docs/record.json')
 SOURCES = {'NBA': ('docs/data.json', '2026-12-10T00:00:00Z'), 'NFL': ('docs/nfl.json', '2026-12-09T23:57:00Z'), 'NHL': ('docs/nhl.json', '2026-12-21T00:00:00Z')}
 TOTALS_PATH = 'docs/totals.json'
 TOTALS_START = {'NBA': '2026-12-11T10:20:00Z', 'NFL': '2026-12-11T10:25:00Z', 'NCAAB': '2026-12-09T17:25:00Z'}
-ROUTES = {'NBA': 'basketball/nba', 'NFL': 'football/nfl', 'NCAAB': 'basketball/mens-college-basketball', 'NHL': 'hockey/nhl'}
-TOT = ('GAME TOTAL', 'TEAM TOTAL')
+SPREADS_START = {'NBA': '2027-01-01T00:00:00Z', 'NFL': '2027-01-01T00:00:00Z', 'NCAAF': '2027-01-01T00:00:00Z', 'NCAAB': '2027-01-01T00:00:00Z'}
+ROUTES = {'NBA': 'basketball/nba', 'NFL': 'football/nfl', 'NCAAB': 'basketball/mens-college-basketball', 'NCAAF': 'football/college-football', 'NHL': 'hockey/nhl'}
+TOT = ('GAME TOTAL', 'TEAM TOTAL', 'SPREAD')
 BOOKS = ['betmgm', 'fanduel', 'draftkings', 'caesars', 'williamhill', 'novig', 'thescore', 'espnbet', 'fanatics']
 COLS = ['sport', 'date', 'player', 'team', 'opp', 'market', 'pick', 'line', 'proj', 'edge', 'tip', 'actual', 'result']
 PARTS = {'PRA': ('PTS', 'REB', 'AST'), 'PR': ('PTS', 'REB'), 'PA': ('PTS', 'AST'), 'RA': ('REB', 'AST'), 'ST+BK': ('STL', 'BLK')}
@@ -101,6 +102,34 @@ def add_totals(rows, payload, as_of):
                     continue
                 rows[key(row)] = row
 
+def add_spreads(rows, payload, as_of):
+    for lg in payload.get('leagues', []):
+        label = lg.get('league')
+        if label not in SPREADS_START or as_of < utc(SPREADS_START[label]):
+            continue
+        for g in lg.get('games', []):
+            sp = g.get('spread_projection')
+            if not sp or sp.get('home_line') is None or not g.get('start'):
+                continue
+            if not str(g.get('model_status', '')).startswith('Consensus'):
+                continue
+            tip = utc(g['start'])
+            if as_of >= tip:
+                continue
+            line = line_of(g.get('spread_quotes'))
+            proj = float(sp['home_line'])
+            if line is None or abs(proj - line) < 1e-9:
+                continue
+            home, away = g['home'], g['away']
+            side = 'HOME' if proj < line else 'AWAY'
+            row = dict(sport=label, date=tip.tz_convert('America/New_York').strftime('%Y-%m-%d'), player=away + ' at ' + home,
+                       team=home, opp=away, market='SPREAD', pick=side, line=line, proj=proj, edge=None,
+                       tip=tip.isoformat(), actual=None, result=None)
+            old = rows.get(key(row))
+            if old and old.get('result'):
+                continue
+            rows[key(row)] = row
+
 def backfill(rows, sport, path, since):
     out = subprocess.check_output(['git', 'log', '--reverse', '--since=' + since, '--format=%H %cI', '--', path], text=True)
     n = 0
@@ -112,6 +141,7 @@ def backfill(rows, sport, path, since):
             continue
         if sport == 'TOTALS':
             add_totals(rows, payload, utc(ts))
+            add_spreads(rows, payload, utc(ts))
         else:
             add_picks(rows, payload, utc(ts), sport)
         n += 1
@@ -125,6 +155,16 @@ def finish(r, actual):
         r['result'] = 'W' if actual < line else ('L' if actual > line else 'P')
     else:
         r['result'] = 'W' if actual > line else ('L' if actual < line else 'P')
+
+def finish_spread(r, margin):
+    r['actual'] = margin
+    cover = margin + float(r['line'])
+    if cover == 0:
+        r['result'] = 'P'
+    elif r.get('pick') == 'AWAY':
+        r['result'] = 'W' if cover < 0 else 'L'
+    else:
+        r['result'] = 'W' if cover > 0 else 'L'
 
 def due(rows, sport, now, totals=False):
     return [r for r in rows.values() if r['sport'] == sport and (r['market'] in TOT) == totals
@@ -199,6 +239,8 @@ def scoreboard(sport, d):
     params = {'dates': d, 'limit': 400}
     if sport == 'NCAAB':
         params['groups'] = 50
+    elif sport == 'NCAAF':
+        params['groups'] = 80
     try:
         j = requests.get('https://site.api.espn.com/apis/site/v2/sports/' + ROUTES[sport] + '/scoreboard', params=params, timeout=25).json()
     except Exception:
@@ -223,7 +265,7 @@ def find_event(evs, sport, home, away):
     for e in evs:
         if tkey(e['home']) == tkey(home) and tkey(e['away']) == tkey(away):
             return e
-    if sport == 'NCAAB':
+    if sport in ('NCAAB', 'NCAAF'):
         c = [e for e in evs if ncaab_shadow.match_single_team(home, e['home']) and ncaab_shadow.match_single_team(away, e['away'])]
         if len(c) == 1:
             return c[0]
@@ -240,6 +282,11 @@ def grade_totals(rows, now):
                 if (sport, d) not in cache:
                     cache[(sport, d)] = scoreboard(sport, d)
                 evs += cache[(sport, d)]
+            if r['market'] == 'SPREAD':
+                e = find_event(evs, sport, r['team'], r['opp'])
+                if e:
+                    finish_spread(r, e['hs'] - e['aws'])
+                continue
             if r['market'] == 'GAME TOTAL':
                 e = find_event(evs, sport, r['team'], r['opp'])
                 if e:
@@ -322,7 +369,7 @@ def save(rows, now):
     LOG.parent.mkdir(exist_ok=True)
     pd.DataFrame(items, columns=COLS).to_csv(LOG, index=False)
     clean = [{c: (None if pd.isna(r[c]) else r[c]) for c in COLS} for r in items]
-    since = ', '.join(s + ' ' + v[1][:10] for s, v in SOURCES.items()) + ', Totals ' + ', '.join(k + ' ' + v[:10] for k, v in TOTALS_START.items())
+    since = ', '.join(s + ' ' + v[1][:10] for s, v in SOURCES.items()) + ', Totals ' + ', '.join(k + ' ' + v[:10] for k, v in TOTALS_START.items()) + ', Spreads ' + ', '.join(k + ' ' + v[:10] for k, v in SPREADS_START.items())
     OUT.write_text(json.dumps(dict(updated=now.isoformat(), since=since, picks=clean), allow_nan=False))
     graded = sum(1 for r in items if r['result'] in ('W', 'L', 'P'))
     print('picks', len(items), 'graded', graded)
@@ -340,7 +387,9 @@ def main():
         backfill(rows, 'TOTALS', TOTALS_PATH, min(TOTALS_START.values()))
     tp = Path(TOTALS_PATH)
     if tp.exists():
-        add_totals(rows, json.loads(tp.read_text()), now)
+        payload = json.loads(tp.read_text())
+        add_totals(rows, payload, now)
+        add_spreads(rows, payload, now)
     grade_nba(rows, now)
     grade_nfl(rows, now)
     grade_nhl(rows, now)

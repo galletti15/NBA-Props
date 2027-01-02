@@ -20,17 +20,18 @@ th{cursor:pointer;color:#8b93a1;user-select:none}
 <h1>Picks & Totals Record</h1>
 <div class="sub" id="upd">Loading...</div>
 <div class="cards" id="cards"></div>
-<label>Show <select id="typ"><option value="all">All</option><option value="props">Player props</option><option value="totals">Totals</option></select></label>
-<label id="sideLbl">Side <select id="side"><option value="all">All (Overs & Unders)</option><option value="OVER">Overs only</option><option value="UNDER">Unders only</option></select></label>
-<label>Group by <select id="grp"><option value="all">Overall</option><option value="sport">Sport</option><option value="pick">Side (Over / Under)</option><option value="market">Market</option><option value="player">Player / team</option></select></label>
+<label>Show <select id="typ"><option value="all">All</option><option value="props">Player props</option><option value="totals">Totals</option><option value="spreads">Spreads</option></select></label>
+<label id="sideLbl">Side <select id="side"><option value="all">All (Overs & Unders / Home & Away)</option><option value="OVER">Overs only</option><option value="UNDER">Unders only</option><option value="HOME">Home spreads only</option><option value="AWAY">Away spreads only</option></select></label>
+<label>Group by <select id="grp"><option value="all">Overall</option><option value="sport">Sport</option><option value="pick">Side (Over / Under / Home / Away)</option><option value="market">Market</option><option value="player">Player / team</option></select></label>
 <label id="edgeLbl">Min edge % (props) <input id="edge" type="number" value="0" step="0.5" style="width:70px"></label>
 <label id="propDiffLbl">Prop diff <select id="propDiff"><option value="0">All</option><option value="0.5">&ge; 0.5</option><option value="1.0">&ge; 1.0</option><option value="1.5">&ge; 1.5</option><option value="2.0">&ge; 2.0</option><option value="2.5">&ge; 2.5</option><option value="3.0">&ge; 3.0</option><option value="3.5">&ge; 3.5</option><option value="4.0">&ge; 4.0</option><option value="4.5">&ge; 4.5</option><option value="5.0">&ge; 5.0</option><option value="5.5">&ge; 5.5</option><option value="6.0">&ge; 6.0</option><option value="6.5">&ge; 6.5</option><option value="7.0">&ge; 7.0</option><option value="7.5">&ge; 7.5</option><option value="8.0">&ge; 8.0</option><option value="8.5">&ge; 8.5</option><option value="9.0">&ge; 9.0</option><option value="9.5">&ge; 9.5</option><option value="10">&ge; 10</option><option value="15">&ge; 15</option><option value="20">&ge; 20</option><option value="25">&ge; 25</option><option value="30">&ge; 30</option><option value="35">&ge; 35</option><option value="40">&ge; 40</option></select></label>
-<label id="diffLbl">Min diff pts (totals) <input id="diff" type="number" value="0" step="0.5" style="width:70px"></label>
+<label id="diffLbl">Min diff pts (totals/spreads) <input id="diff" type="number" value="0" step="0.5" style="width:70px"></label>
 <table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table>
 <script>
 const $=s=>document.querySelector(s);
 let D=[],sk='picks',asc=false;
 const TOT=['GAME TOTAL','TEAM TOTAL'];
+const SPR=['SPREAD'];
 const COLS=[['name','Group'],['w','W'],['l','L'],['p','Push'],['pct','Win %'],['picks','Graded'],['pend','Pending']];
 function agg(rows,fn){const m={};for(const r of rows){const k=fn?fn(r):'All picks';const a=m[k]??={name:k,w:0,l:0,p:0,pend:0};
 if(r.result==='W')a.w++;else if(r.result==='L')a.l++;else if(r.result==='P')a.p++;else if(!r.result)a.pend++;}
@@ -41,16 +42,18 @@ const minDiff=parseFloat($('#diff').value)||0;
 const pDiff=parseFloat($('#propDiff').value)||0;
 const typ=$('#typ').value;
 const side=$('#side').value;
-$('#edgeLbl').style.display=typ==='totals'?'none':'inline-block';
-$('#propDiffLbl').style.display=typ==='totals'?'none':'inline-block';
+$('#edgeLbl').style.display=(typ==='totals'||typ==='spreads')?'none':'inline-block';
+$('#propDiffLbl').style.display=(typ==='totals'||typ==='spreads')?'none':'inline-block';
 $('#diffLbl').style.display=typ==='props'?'none':'inline-block';
 const rows=D.filter(r=>{
   const isTot=TOT.includes(r.market);
-  if(typ==='props'&&isTot)return false;
+  const isSpr=SPR.includes(r.market);
+  if(typ==='props'&&(isTot||isSpr))return false;
   if(typ==='totals'&&!isTot)return false;
+  if(typ==='spreads'&&!isSpr)return false;
   const p=r.pick||'OVER';
   if(side!=='all'&&p!==side)return false;
-  if(isTot){
+  if(isTot||isSpr){
     const d=r.proj!=null&&r.line!=null?Math.abs(r.proj-r.line):0;
     if(d<minDiff)return false;
   }else{
